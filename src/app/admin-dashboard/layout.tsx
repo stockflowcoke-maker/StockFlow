@@ -36,6 +36,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { createClient } from '@/lib/supabase/client';
+import { AiChat } from '@/components/ai/ai-chat';
 
 const menuItems = [
   { href: '/admin-dashboard', label: 'Dashboard', icon: Home },
@@ -148,6 +149,7 @@ export default function AdminDashboardLayout({
       <SidebarInset>
         <Header />
         <main className="flex-1 p-4 sm:px-6 sm:py-0">{children}</main>
+        <AiChat />
       </SidebarInset>
     </SidebarProvider>
   );
