@@ -7,6 +7,7 @@ import { SaleCart } from '@/components/sales/sale-cart';
 import { type Product } from '@/components/inventory/inventory-table';
 import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export type CartItem = Product & { quantity: number };
 
@@ -56,6 +57,7 @@ export default function SalesPage() {
         }
       }
       if (product.current_stock > 0) {
+        toast({ title: 'Item Added', description: `${product.name} has been added to the sale.`});
         return [...prevCart, { ...product, quantity: 1 }];
       } else {
         toast({ variant: 'destructive', title: 'Out of stock', description: `${product.name} is out of stock.` });
@@ -147,23 +149,27 @@ export default function SalesPage() {
   return (
     <div className="flex flex-col gap-4 py-4">
       <div>
-        <h1 className="text-2xl font-bold">Sales</h1>
+        <h1 className="text-2xl font-bold">Point of Sale</h1>
         <p className="text-muted-foreground">
           Create a new sale by selecting products from your inventory.
         </p>
       </div>
-      <div className="grid md:grid-cols-2 gap-8">
-        <div className="flex flex-col gap-4">
-          <SaleItemSelector products={products} onAddToCart={addToCart} loading={loading} />
-        </div>
-        <div className="flex flex-col gap-4">
-          <SaleCart 
-            cartItems={cart} 
-            onUpdateQuantity={updateCartQuantity}
-            onRemoveItem={removeFromCart}
-            onCheckout={handleCheckout}
-          />
-        </div>
+      <div className="grid lg:grid-cols-2 gap-8 items-start">
+        <Card className="flex-1">
+            <CardHeader>
+                <CardTitle>Scan or Search Products</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <SaleItemSelector products={products} onAddToCart={addToCart} loading={loading} />
+            </CardContent>
+        </Card>
+        
+        <SaleCart 
+          cartItems={cart} 
+          onUpdateQuantity={updateCartQuantity}
+          onRemoveItem={removeFromCart}
+          onCheckout={handleCheckout}
+        />
       </div>
     </div>
   );
