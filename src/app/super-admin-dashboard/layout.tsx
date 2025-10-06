@@ -9,7 +9,8 @@ import {
   LineChart,
   Settings,
   BrainCircuit,
-  ShieldCheck
+  ShieldCheck,
+  Megaphone
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -44,6 +45,7 @@ const menuItems = [
   { href: '/super-admin-dashboard/clients', label: 'Clients', icon: Users },
   { href: '/super-admin-dashboard/products', label: 'Products', icon: Package },
   { href: '/super-admin-dashboard/reports', label: 'Reports', icon: LineChart },
+  { href: '/super-admin-dashboard/announcements', label: 'Announcements', icon: Megaphone },
   { href: '/super-admin-dashboard/ai-insights', label: 'AI Insights', icon: BrainCircuit },
 ];
 
@@ -123,7 +125,7 @@ export default function SuperAdminDashboardLayout({
                 <SidebarMenuItem key={item.label}>
                     <Link href={item.href} passHref legacyBehavior>
                     <SidebarMenuButton
-                        isActive={pathname === item.href}
+                        isActive={pathname.startsWith(item.href) && (item.href !== '/super-admin-dashboard' || pathname === '/super-admin-dashboard')}
                         tooltip={item.label}
                     >
                         <item.icon />
