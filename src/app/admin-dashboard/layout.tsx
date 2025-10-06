@@ -1,0 +1,150 @@
+
+'use client';
+
+import * as React from 'react';
+import {
+  Package,
+  Home,
+  ShoppingCart,
+  Users,
+  LineChart,
+  Settings,
+} from 'lucide-react';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarTrigger,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  SidebarInset,
+  useSidebar,
+} from '@/components/ui/sidebar';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { createClient } from '@/lib/supabase/client';
+
+const menuItems = [
+  { href: '/admin-dashboard', label: 'Dashboard', icon: Home },
+  { href: '/admin-dashboard/inventory', label: 'Inventory', icon: Package },
+  { href: '/admin-dashboard/sales', label: 'Sales', icon: ShoppingCart },
+  { href: '/admin-dashboard/reports', label: 'Reports', icon: LineChart },
+  { href: '/admin-dashboard/clients', label: 'Clients', icon: Users },
+  { href: '/admin-dashboard/settings', label: 'Settings', icon: Settings },
+];
+
+function UserNav() {
+  const supabase = createClient();
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    window.location.href = '/login';
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+          <Avatar className="h-9 w-9">
+            <AvatarImage src="/placeholder-user.jpg" alt="@shadcn" />
+            <AvatarFallback>A</AvatarFallback>
+          </Avatar>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-56" align="end" forceMount>
+        <DropdownMenuLabel className="font-normal">
+          <div className="flex flex-col space-y-1">
+            <p className="text-sm font-medium leading-none">Admin</p>
+            <p className="text-xs leading-none text-muted-foreground">
+              admin@example.com
+            </p>
+          </div>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={handleSignOut}>
+          Log out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+
+function Header() {
+    const { isMobile } = useSidebar();
+    return (
+        <header className="flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
+            <div className="flex-1">
+                {isMobile && <SidebarTrigger />}
+            </div>
+            <div className="flex flex-1 items-center justify-end gap-4">
+                 <UserNav />
+            </div>
+      </header>
+    )
+}
+
+export default function AdminDashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2 p-2">
+            <Package className="h-6 w-6 text-primary" />
+            <span className="text-lg font-semibold font-headline">StockFlow</span>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            {menuItems.map((item) => (
+              <SidebarMenuItem key={item.label}>
+                <Link href={item.href} passHref legacyBehavior>
+                  <SidebarMenuButton
+                    isActive={pathname === item.href}
+                    tooltip={item.label}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter>
+           <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton>
+                        <Settings />
+                        <span>Settings</span>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+           </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <Header />
+        <main className="flex-1 p-4 sm:px-6 sm:py-0">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
