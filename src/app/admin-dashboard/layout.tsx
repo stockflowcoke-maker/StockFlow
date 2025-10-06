@@ -9,6 +9,7 @@ import {
   Users,
   LineChart,
   Settings,
+  Bell,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -44,6 +45,7 @@ const menuItems = [
   { href: '/admin-dashboard/sales', label: 'Sales', icon: ShoppingCart },
   { href: '/admin-dashboard/clients', label: 'Clients', icon: Users },
   { href: '/admin-dashboard/reports', label: 'Reports', icon: LineChart },
+  { href: '/admin-dashboard/notifications', label: 'Notifications', icon: Bell },
 ];
 
 function UserNav() {
