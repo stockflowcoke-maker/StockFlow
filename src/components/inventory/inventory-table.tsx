@@ -21,6 +21,7 @@ import {
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '../ui/skeleton';
+import Link from 'next/link';
 
 export type Product = {
   id: string;
@@ -110,7 +111,11 @@ export function InventoryTable({ data, onEdit, onDelete, loading }: InventoryTab
           {data.length > 0 ? (
             data.map((product) => (
               <TableRow key={product.id}>
-                <TableCell className="font-medium">{product.name}</TableCell>
+                <TableCell className="font-medium">
+                    <Link href={`/admin-dashboard/inventory/${product.id}`} className="hover:underline text-primary">
+                        {product.name}
+                    </Link>
+                </TableCell>
                 <TableCell><StockStatus stock={product.current_stock} /></TableCell>
                 <TableCell>{product.barcode || 'N/A'}</TableCell>
                 <TableCell className="text-center">{product.current_stock}</TableCell>

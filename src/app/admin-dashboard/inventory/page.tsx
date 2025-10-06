@@ -108,7 +108,15 @@ export default function InventoryPage() {
       // Update
       const { error } = await supabase
         .from('products')
-        .update(values)
+        .update({
+          name: values.name,
+          description: values.description,
+          category: values.category,
+          barcode: values.barcode,
+          selling_price: values.selling_price,
+          buying_price: values.buying_price,
+          current_stock: values.current_stock,
+        })
         .eq('id', editingProduct.id)
       
       if (error) {
@@ -120,7 +128,10 @@ export default function InventoryPage() {
       // Create
       const { error } = await supabase
         .from('products')
-        .insert([{ ...values, user_id: user.id }])
+        .insert([{ 
+            ...values, 
+            user_id: user.id 
+        }])
 
       if (error) {
         toast({ variant: 'destructive', title: 'Error adding product', description: error.message });
