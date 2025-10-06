@@ -42,7 +42,6 @@ const menuItems = [
   { href: '/admin-dashboard/inventory', label: 'Inventory', icon: Package },
   { href: '/admin-dashboard/sales', label: 'Sales', icon: ShoppingCart },
   { href: '/admin-dashboard/reports', label: 'Reports', icon: LineChart },
-  { href: '/admin-dashboard/clients', label: 'Clients', icon: Users },
   { href: '/admin-dashboard/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -133,10 +132,15 @@ export default function AdminDashboardLayout({
         <SidebarFooter>
            <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton>
-                        <Settings />
-                        <span>Settings</span>
-                    </SidebarMenuButton>
+                    <Link href="/admin-dashboard/settings" passHref legacyBehavior>
+                        <SidebarMenuButton
+                            isActive={pathname === "/admin-dashboard/settings"}
+                            tooltip="Settings"
+                        >
+                            <Settings />
+                            <span>Settings</span>
+                        </SidebarMenuButton>
+                    </Link>
                 </SidebarMenuItem>
            </SidebarMenu>
         </SidebarFooter>
