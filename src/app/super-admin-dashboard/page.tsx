@@ -1,4 +1,6 @@
 
+'use client';
+
 import {
     Card,
     CardContent,
@@ -6,8 +8,68 @@ import {
     CardTitle,
   } from "@/components/ui/card";
 import { Users, Package, CircleDollarSign, Hourglass } from "lucide-react";
-  
+import { createClient } from "@/lib/supabase/client";
+import React, { useEffect, useState } from "react";
+
+type SuperAdminStats = {
+    totalClients: number;
+    pendingApprovals: number;
+    totalProducts: number;
+    totalSalesValue: number;
+}
+
 export default function SuperAdminDashboardPage() {
+    const [stats, setStats] = useState<SuperAdminStats | null>(null);
+    const [loading, setLoading] = useState(true);
+    const supabase = createClient();
+
+    useEffect(() => {
+        const fetchStats = async () => {
+            setLoading(true);
+
+            // Parallel fetching
+            const [
+                { count: totalClients, error: clientsError },
+                { count: pendingApprovals, error: pendingError },
+                { count: totalProducts, error: productsError },
+                { data: salesData, error: salesError }
+            ] = await Promise.all([
+                supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'admin'),
+                supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+                supabase.from('products').select('*', { count: 'exact', head: true }),
+                supabase.from('sales').select('total_amount')
+            ]);
+            
+            if (clientsError || pendingError || productsError || salesError) {
+                console.error("Error fetching super admin stats:", { clientsError, pendingError, productsError, salesError });
+                setLoading(false);
+                return;
+            }
+
+            const totalSalesValue = salesData.reduce((acc, sale) => acc + sale.total_amount, 0);
+
+            setStats({
+                totalClients: totalClients ?? 0,
+                pendingApprovals: pendingApprovals ?? 0,
+                totalProducts: totalProducts ?? 0,
+                totalSalesValue: totalSalesValue,
+            });
+
+            setLoading(false);
+        }
+
+        fetchStats();
+    }, [supabase]);
+
+    const formatCurrency = (value: number) => {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'KES',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
+        }).format(value);
+    }
+
     return (
         <div className="flex flex-col gap-4 py-4">
             <h1 className="text-2xl font-bold">Super Admin Dashboard</h1>
@@ -20,9 +82,9 @@ export default function SuperAdminDashboardPage() {
                   <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">128</div>
+                  {loading ? <div className="text-2xl font-bold">...</div> : <div className="text-2xl font-bold">{stats?.totalClients ?? 0}</div>}
                   <p className="text-xs text-muted-foreground">
-                    +12 since last month
+                    All approved businesses
                   </p>
                 </CardContent>
               </Card>
@@ -32,9 +94,9 @@ export default function SuperAdminDashboardPage() {
                   <Hourglass className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">5</div>
+                 {loading ? <div className="text-2xl font-bold">...</div> : <div className="text-2xl font-bold">{stats?.pendingApprovals ?? 0}</div>}
                   <p className="text-xs text-muted-foreground">
-                    3 new since yesterday
+                    New businesses to review
                   </p>
                 </CardContent>
               </Card>
@@ -44,7 +106,7 @@ export default function SuperAdminDashboardPage() {
                   <Package className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">1,834</div>
+                  {loading ? <div className="text-2xl font-bold">...</div> : <div className="text-2xl font-bold">{stats?.totalProducts ?? 0}</div>}
                   <p className="text-xs text-muted-foreground">
                     Across all clients
                   </p>
@@ -56,7 +118,7 @@ export default function SuperAdminDashboardPage() {
                   <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">KES 1.2M</div>
+                  {loading ? <div className="text-2xl font-bold">...</div> : <div className="text-2xl font-bold">{formatCurrency(stats?.totalSalesValue ?? 0)}</div>}
                   <p className="text-xs text-muted-foreground">
                     All-time sales value
                   </p>
