@@ -29,6 +29,7 @@ const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   description: z.string().optional(),
   category: z.string().optional(),
+  barcode: z.string().optional(),
   selling_price: z.preprocess(
     (a) => parseFloat(z.string().parse(a)),
     z.number().positive('Price must be positive.')
@@ -59,6 +60,7 @@ export function InventoryForm({ isOpen, onOpenChange, onSave, product }: Invento
       name: '',
       description: '',
       category: '',
+      barcode: '',
       selling_price: 0,
       buying_price: 0,
       current_stock: 0,
@@ -71,6 +73,7 @@ export function InventoryForm({ isOpen, onOpenChange, onSave, product }: Invento
         name: product.name,
         description: product.description || '',
         category: product.category || '',
+        barcode: product.barcode || '',
         selling_price: product.selling_price,
         buying_price: product.buying_price,
         current_stock: product.current_stock,
@@ -80,6 +83,7 @@ export function InventoryForm({ isOpen, onOpenChange, onSave, product }: Invento
         name: '',
         description: '',
         category: '',
+        barcode: '',
         selling_price: 0,
         buying_price: 0,
         current_stock: 0,
@@ -120,6 +124,19 @@ export function InventoryForm({ isOpen, onOpenChange, onSave, product }: Invento
                   <FormLabel>Category</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g. Electronics" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="barcode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Barcode (ISBN, UPC, etc.)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Scan or enter barcode" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

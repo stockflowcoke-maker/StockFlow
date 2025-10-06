@@ -30,6 +30,7 @@ export type Product = {
   selling_price: number;
   buying_price: number;
   current_stock: number;
+  barcode: string | null;
   user_id: string;
   created_at: string;
 };
@@ -65,7 +66,7 @@ export function InventoryTable({ data, onEdit, onDelete, loading }: InventoryTab
                         <TableHead>Name</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>Stock</TableHead>
-                        <TableHead>Buying Price</TableHead>
+                        <TableHead>Barcode</TableHead>
                         <TableHead>Selling Price</TableHead>
                         <TableHead>
                             <span className="sr-only">Actions</span>
@@ -96,6 +97,7 @@ export function InventoryTable({ data, onEdit, onDelete, loading }: InventoryTab
           <TableRow>
             <TableHead>Name</TableHead>
             <TableHead>Status</TableHead>
+            <TableHead>Barcode</TableHead>
             <TableHead className="text-center">Stock</TableHead>
             <TableHead className="text-right">Buying Price</TableHead>
             <TableHead className="text-right">Selling Price</TableHead>
@@ -110,6 +112,7 @@ export function InventoryTable({ data, onEdit, onDelete, loading }: InventoryTab
               <TableRow key={product.id}>
                 <TableCell className="font-medium">{product.name}</TableCell>
                 <TableCell><StockStatus stock={product.current_stock} /></TableCell>
+                <TableCell>{product.barcode || 'N/A'}</TableCell>
                 <TableCell className="text-center">{product.current_stock}</TableCell>
                 <TableCell className="text-right">{formatCurrency(product.buying_price)}</TableCell>
                 <TableCell className="text-right">{formatCurrency(product.selling_price)}</TableCell>
@@ -136,7 +139,7 @@ export function InventoryTable({ data, onEdit, onDelete, loading }: InventoryTab
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={6} className="h-24 text-center">
+              <TableCell colSpan={7} className="h-24 text-center">
                 No products found. Get started by adding a new product.
               </TableCell>
             </TableRow>
