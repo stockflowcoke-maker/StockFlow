@@ -48,28 +48,41 @@ const menuItems = [
 
 function UserNav() {
   const supabase = createClient();
+  const [user, setUser] = React.useState<any>(null);
+
+  React.useEffect(() => {
+    const fetchUser = async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        setUser(user);
+    }
+    fetchUser();
+  }, [supabase.auth]);
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     window.location.href = '/login';
   };
 
+  const getInitials = (email: string) => {
+    return email ? email.charAt(0).toUpperCase() : 'A';
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src="/placeholder-user.jpg" alt="@shadcn" />
-            <AvatarFallback>A</AvatarFallback>
+            <AvatarImage src="/placeholder-user.jpg" alt="User avatar" />
+            <AvatarFallback>{user ? getInitials(user.email) : 'A'}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Admin</p>
+            <p className="text-sm font-medium leading-none">{user?.user_metadata?.full_name || 'Admin'}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              admin@example.com
+              {user?.email}
             </p>
           </div>
         </DropdownMenuLabel>
