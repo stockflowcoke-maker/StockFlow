@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Package, AlertCircle, AlertTriangle, CheckCircle } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 
 function LoginButton() {
   const { pending } = useFormStatus();
@@ -136,7 +137,24 @@ export function LoginForm() {
                 Register Here
               </Link>
             </p>
-            <p className="text-muted-foreground text-xs">
+            
+            <div className="w-full flex flex-col items-center gap-4">
+                <div className="relative w-full flex items-center">
+                    <Separator className="flex-1" />
+                    <span className="px-2 text-xs text-muted-foreground">Or continue as</span>
+                    <Separator className="flex-1" />
+                </div>
+                <div className="w-full flex gap-4">
+                    <Button asChild variant="outline" className="w-full">
+                        <Link href="/admin-dashboard">Admin</Link>
+                    </Button>
+                    <Button asChild variant="outline" className="w-full">
+                        <Link href="/super-admin-dashboard">Super Admin</Link>
+                    </Button>
+                </div>
+            </div>
+
+            <p className="text-muted-foreground text-xs pt-4">
                 Powered by Supabase + StockFlow AI
             </p>
           </CardFooter>
