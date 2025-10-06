@@ -36,13 +36,16 @@ export async function signup(
 
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
-  // 1. Create user in Supabase Auth
+  // 1. Create user in Supabase Auth.
+  // The database trigger 'handle_new_user' will automatically create the corresponding profile.
   const { data: authData, error: authError } = await supabase.auth.signUp({
     email,
     password,
     options: {
         data: {
             full_name: fullName,
+            business_name: businessName,
+            phone_number: phoneNumber,
         }
     }
   });
@@ -61,29 +64,7 @@ export async function signup(
     };
   }
 
-  // 2. On success, insert profile
-  const { error: profileError } = await supabase.from("profiles").insert({
-    id: authData.user.id,
-    full_name: fullName,
-    business_name: businessName,
-    email: email,
-    phone_number: phoneNumber,
-    role: "admin",
-    status: "pending",
-  });
-
-  if (profileError) {
-    // If profile insert fails, we should ideally delete the auth user
-    // to allow them to try again. This is an advanced operation.
-    // For now, we'll return a generic error.
-    return {
-      status: "error",
-      message:
-        "Could not save your profile information. Please contact support.",
-    };
-  }
-  
-  // 3. Show success message - we don't redirect, the form will display the success state.
+  // 2. Show success message. The trigger handles the profile insertion.
   return {
     status: "success",
     message: "Your account has been created and is pending approval. You’ll receive an email once approved."
