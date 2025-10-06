@@ -83,6 +83,26 @@ export default function InventoryPage() {
   const handleFormSave = async (values: Omit<Product, 'id' | 'created_at' | 'user_id'>) => {
     if (!user) return;
 
+    // Barcode uniqueness check
+    if (values.barcode) {
+        const { data, error } = await supabase
+            .from('products')
+            .select('id')
+            .eq('barcode', values.barcode)
+            .eq('user_id', user.id)
+            .single();
+
+        if (data && data.id !== editingProduct?.id) {
+            toast({ variant: 'destructive', title: 'Error', description: 'This barcode is already assigned to another product.' });
+            return;
+        }
+        if (error && error.code !== 'PGRST116') { // Ignore 'No rows found' error
+            toast({ variant: 'destructive', title: 'Error checking barcode', description: error.message });
+            return;
+        }
+    }
+
+
     if (editingProduct) {
       // Update
       const { error } = await supabase
@@ -113,6 +133,27 @@ export default function InventoryPage() {
     fetchProducts();
   };
 
+  const handleBarcodeScan = async (barcode: string) => {
+    if (!user) return null;
+    const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('barcode', barcode)
+        .eq('user_id', user.id)
+        .single();
+    
+    if (data) {
+        toast({ title: 'Product Found', description: `Loaded details for ${data.name}.` });
+        return data;
+    }
+    if (error && error.code !== 'PGRST116') {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch item by barcode.' });
+    } else {
+        toast({ title: 'New Barcode', description: 'No existing product found with this barcode. You can add it now.' });
+    }
+    return null;
+  }
+
 
   return (
     <div className="flex flex-col gap-4 py-4">
@@ -132,6 +173,7 @@ export default function InventoryPage() {
         onOpenChange={setIsFormOpen}
         onSave={handleFormSave}
         product={editingProduct}
+        onBarcodeScanned={handleBarcodeScan}
       />
 
       <InventoryTable
