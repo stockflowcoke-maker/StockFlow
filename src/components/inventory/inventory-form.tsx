@@ -73,9 +73,10 @@ export function InventoryForm({ isOpen, onOpenChange, onSave, product, onBarcode
   const [debouncedBarcode] = useDebounce(barcodeValue, 500);
 
   const handleBarcodeChange = useCallback(async (barcode: string | undefined) => {
-    if (barcode && barcode.length > 5) {
+    if (barcode && barcode.length > 5) { // Only scan if barcode is reasonably long
       const scannedProduct = await onBarcodeScanned(barcode);
       if (scannedProduct) {
+        // If a product is found, reset the form with its details
         form.reset({
           name: scannedProduct.name,
           description: scannedProduct.description || '',
@@ -90,30 +91,34 @@ export function InventoryForm({ isOpen, onOpenChange, onSave, product, onBarcode
   }, [onBarcodeScanned, form]);
 
   useEffect(() => {
+    // This effect triggers the scan logic when the debounced barcode value changes.
+    // It's debounced to avoid firing on every keystroke.
     handleBarcodeChange(debouncedBarcode);
   }, [debouncedBarcode, handleBarcodeChange]);
 
   useEffect(() => {
-    if (product) {
-      form.reset({
-        name: product.name,
-        description: product.description || '',
-        category: product.category || '',
-        barcode: product.barcode || '',
-        selling_price: product.selling_price,
-        buying_price: product.buying_price,
-        current_stock: product.current_stock,
-      });
-    } else {
-      form.reset({
-        name: '',
-        description: '',
-        category: '',
-        barcode: '',
-        selling_price: 0,
-        buying_price: 0,
-        current_stock: 0,
-      });
+    if (isOpen) { // Only reset form when dialog opens
+      if (product) {
+        form.reset({
+          name: product.name,
+          description: product.description || '',
+          category: product.category || '',
+          barcode: product.barcode || '',
+          selling_price: product.selling_price,
+          buying_price: product.buying_price,
+          current_stock: product.current_stock,
+        });
+      } else {
+        form.reset({
+          name: '',
+          description: '',
+          category: '',
+          barcode: '',
+          selling_price: 0,
+          buying_price: 0,
+          current_stock: 0,
+        });
+      }
     }
   }, [product, form, isOpen]);
 
