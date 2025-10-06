@@ -51,7 +51,7 @@ export function SaleItemSelector({ products, onAddToCart, loading }: SaleItemSel
                   <div>
                     <p className="font-medium">{product.name}</p>
                     <p className="text-sm text-muted-foreground">
-                      {formatCurrency(product.selling_price)} • {product.current_stock} in stock
+                      {formatCurrency(product.selling_price)} • {product.current_stock > 0 ? `${product.current_stock} in stock` : 'Out of stock'}
                     </p>
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => onAddToCart(product)} disabled={product.current_stock <= 0}>

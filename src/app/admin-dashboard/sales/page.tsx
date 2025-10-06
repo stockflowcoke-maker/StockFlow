@@ -55,7 +55,12 @@ export default function SalesPage() {
           return prevCart;
         }
       }
-      return [...prevCart, { ...product, quantity: 1 }];
+      if (product.current_stock > 0) {
+        return [...prevCart, { ...product, quantity: 1 }];
+      } else {
+        toast({ variant: 'destructive', title: 'Out of stock', description: `${product.name} is out of stock.` });
+        return prevCart;
+      }
     });
   };
 
