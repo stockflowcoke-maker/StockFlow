@@ -73,10 +73,9 @@ export function InventoryForm({ isOpen, onOpenChange, onSave, product, onBarcode
   const [debouncedBarcode] = useDebounce(barcodeValue, 500);
 
   const handleBarcodeChange = useCallback(async (barcode: string | undefined) => {
-    if (barcode && barcode.length > 5) { // Only scan if barcode is reasonably long
+    if (barcode && barcode.length > 5) { 
       const scannedProduct = await onBarcodeScanned(barcode);
       if (scannedProduct) {
-        // If a product is found, reset the form with its details
         form.reset({
           name: scannedProduct.name,
           description: scannedProduct.description || '',
@@ -91,13 +90,13 @@ export function InventoryForm({ isOpen, onOpenChange, onSave, product, onBarcode
   }, [onBarcodeScanned, form]);
 
   useEffect(() => {
-    // This effect triggers the scan logic when the debounced barcode value changes.
-    // It's debounced to avoid firing on every keystroke.
-    handleBarcodeChange(debouncedBarcode);
+    if(debouncedBarcode) {
+      handleBarcodeChange(debouncedBarcode);
+    }
   }, [debouncedBarcode, handleBarcodeChange]);
 
   useEffect(() => {
-    if (isOpen) { // Only reset form when dialog opens
+    if (isOpen) { 
       if (product) {
         form.reset({
           name: product.name,
