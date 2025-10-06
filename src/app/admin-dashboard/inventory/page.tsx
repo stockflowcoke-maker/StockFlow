@@ -145,12 +145,14 @@ export default function InventoryPage() {
     
     if (data) {
         toast({ title: 'Product Found', description: `Loaded details for ${data.name}.` });
+        setEditingProduct(data); // Set the editing product when one is found by barcode
         return data;
     }
     if (error && error.code !== 'PGRST116') {
         toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch item by barcode.' });
     } else {
         toast({ title: 'New Barcode', description: 'No existing product found with this barcode. You can add it now.' });
+        setEditingProduct(null); // Clear editing product if not found
     }
     return null;
   }
