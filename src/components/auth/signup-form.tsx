@@ -119,6 +119,17 @@ export function SignupForm() {
                 </div>
 
                 <div className="space-y-2">
+                    <Label htmlFor="phoneNumber">Phone Number</Label>
+                    <Input
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    type="tel"
+                    placeholder="Enter your phone number"
+                    required
+                    />
+                </div>
+
+                <div className="space-y-2">
                     <Label htmlFor="email">Email address</Label>
                     <Input
                     id="email"

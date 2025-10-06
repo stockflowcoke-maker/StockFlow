@@ -3,7 +3,6 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
 
 type State = {
   status: "success" | "error";
@@ -13,6 +12,7 @@ type State = {
 const schema = z.object({
   fullName: z.string().min(1, { message: "Full name is required." }),
   businessName: z.string().min(1, { message: "Business name is required." }),
+  phoneNumber: z.string().min(1, { message: "Phone number is required." }),
   email: z.string().email({ message: "Invalid email address." }),
   password: z
     .string()
@@ -34,12 +34,17 @@ export async function signup(
     };
   }
 
-  const { email, password, fullName, businessName } = parsed.data;
+  const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
   // 1. Create user in Supabase Auth
   const { data: authData, error: authError } = await supabase.auth.signUp({
     email,
     password,
+    options: {
+        data: {
+            full_name: fullName,
+        }
+    }
   });
 
   if (authError) {
@@ -62,6 +67,7 @@ export async function signup(
     full_name: fullName,
     business_name: businessName,
     email: email,
+    phone_number: phoneNumber,
     role: "admin",
     status: "pending",
   });
