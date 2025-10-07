@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Trash2, ShoppingCart, AlertTriangle } from 'lucide-react';
-import { type CartItem } from '@/app/admin-dashboard/sales/page';
+import { type CartItem } from '@/app/staff-dashboard/sales/page';
 import { Separator } from '../ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
