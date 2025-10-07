@@ -41,13 +41,16 @@ export async function signup(
     email,
     password,
     options: {
+        emailRedirectTo: `${process.env.NEXT_PUBLIC_BASE_URL}/login`,
         data: {
             full_name: fullName,
             business_name: businessName,
             phone_number: phoneNumber,
+            role: 'admin', // Set role in metadata
         }
     }
   });
+
 
   if (authError) {
     return {
@@ -62,10 +65,10 @@ export async function signup(
       message: "An unexpected error occurred. Could not create user.",
     };
   }
-
-  // The trigger handles the profile insertion with a 'pending' status.
+  
+  // The trigger we created now handles setting the status to 'active'
   return {
     status: "success",
-    message: "Your account has been created successfully! You can now log in."
-  }
+    message: "Your account has been created successfully! You can now log in.",
+  };
 }

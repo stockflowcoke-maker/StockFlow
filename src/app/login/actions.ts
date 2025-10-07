@@ -49,7 +49,7 @@ export async function login(
     .select("status, role")
     .eq("id", authData.user.id)
     .single();
-
+    
   if (profileError || !profile) {
      await supabase.auth.signOut();
     return {
@@ -59,14 +59,16 @@ export async function login(
   }
 
   // Check user status first
+  if (profile.status === "rejected") {
+    await supabase.auth.signOut();
+    return {
+      status: "rejected",
+      message: "Your account has been suspended. Please contact support.",
+    };
+  }
+  
   if (profile.status !== "active") {
     await supabase.auth.signOut();
-    if (profile.status === "rejected") {
-      return {
-        status: "rejected",
-        message: "Your account has been suspended. Please contact support.",
-      };
-    }
     return {
       status: "error",
       message: "Your account is not active. Please contact support.",

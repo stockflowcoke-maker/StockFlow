@@ -51,7 +51,7 @@ export async function createStaffMember(
   const { data: authData, error: authError } = await supabase.auth.admin.createUser({
     email,
     password: password,
-    email_confirm: true, // Auto-confirm the email
+    email_confirm: true, // Auto-confirm the email for immediate login
     user_metadata: {
         full_name: fullName,
         role: role,
@@ -68,8 +68,8 @@ export async function createStaffMember(
     return { success: false, message: "Could not create user in Auth." };
   }
 
-  // The 'handle_new_user' trigger should create the profile,
-  // but we need to ensure the manager_id and role are set correctly.
+  // The 'handle_new_user' trigger will create the profile,
+  // so we just need to update it with the manager_id and correct role/status.
   const { error: profileError } = await supabase
     .from('profiles')
     .update({
