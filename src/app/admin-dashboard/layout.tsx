@@ -77,7 +77,7 @@ function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src="/placeholder-user.jpg" alt="User avatar" />
+            <AvatarImage src="https://picsum.photos/seed/1/40/40" alt="User avatar" />
             <AvatarFallback>{user ? getInitials(user.email) : 'A'}</AvatarFallback>
           </Avatar>
         </Button>
@@ -187,7 +187,7 @@ export default function AdminDashboardLayout({
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.label}>
-                <Link href={item.href} passHref legacyBehavior>
+                <Link href={item.href} passHref>
                   <SidebarMenuButton
                     variant="default"
                     size="lg"
@@ -205,7 +205,7 @@ export default function AdminDashboardLayout({
         <SidebarFooter>
            <SidebarMenu>
                 <SidebarMenuItem>
-                    <Link href="/admin-dashboard/settings" passHref legacyBehavior>
+                    <Link href="/admin-dashboard/settings" passHref>
                         <SidebarMenuButton
                              variant="default"
                              size="lg"

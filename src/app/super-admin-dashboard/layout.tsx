@@ -62,7 +62,7 @@ function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src="/placeholder-user.jpg" alt="@shadcn" />
+            <AvatarImage src="https://picsum.photos/seed/2/40/40" alt="@shadcn" />
             <AvatarFallback>SA</AvatarFallback>
           </Avatar>
         </Button>
@@ -123,7 +123,7 @@ export default function SuperAdminDashboardLayout({
             <SidebarMenu>
                 {menuItems.map((item) => (
                 <SidebarMenuItem key={item.label}>
-                    <Link href={item.href} passHref legacyBehavior>
+                    <Link href={item.href} passHref>
                     <SidebarMenuButton
                         isActive={pathname.startsWith(item.href) && (item.href !== '/super-admin-dashboard' || pathname === '/super-admin-dashboard')}
                         tooltip={item.label}
@@ -139,7 +139,7 @@ export default function SuperAdminDashboardLayout({
             <SidebarFooter>
             <SidebarMenu>
                     <SidebarMenuItem>
-                        <Link href="/super-admin-dashboard/settings" passHref legacyBehavior>
+                        <Link href="/super-admin-dashboard/settings" passHref>
                             <SidebarMenuButton
                                 isActive={pathname === "/super-admin-dashboard/settings"}
                                 tooltip="Settings"
