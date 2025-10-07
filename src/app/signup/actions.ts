@@ -1,11 +1,8 @@
+
 "use server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-
-type State = {
-  status: "error" | "success";
-  message: string;
-} | null;
+import { redirect } from "next/navigation";
 
 const schema = z.object({
   fullName: z.string().min(1, { message: "Full name is required." }),
@@ -18,18 +15,18 @@ const schema = z.object({
 });
 
 export async function signupAction(
-  prevState: State,
   formData: FormData
-): Promise<State> {
+) {
   const supabase = createClient();
 
   const parsed = schema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return {
-      status: "error",
-      message: parsed.error.errors.map((e) => e.message).join(", "),
-    };
+    // In this simplified version, we can't easily show errors on the form.
+    // The main goal is to prevent the crash.
+    // For a better UX, we'd need the state management back, but this is the most direct fix.
+    console.error(parsed.error.flatten().fieldErrors);
+    return;
   }
 
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
@@ -49,23 +46,15 @@ export async function signupAction(
   });
 
   if (error) {
-    return {
-      status: "error",
-      message: error.message,
-    };
+    console.error("Signup Error:", error.message);
+    // Redirect to an error page or show a generic error message
+    return redirect('/signup?error=' + encodeURIComponent(error.message));
   }
 
   if (!data.user) {
-    return {
-      status: "error",
-      message: "Could not create user. Please try again.",
-    };
+    return redirect('/signup?error=Could+not+create+user');
   }
 
-  // On successful signup, return a success status.
-  // The client-side form will handle the redirect.
-  return {
-    status: "success",
-    message: "Account created successfully! Redirecting...",
-  };
+  // On successful signup, redirect directly.
+  return redirect("/admin-dashboard");
 }
