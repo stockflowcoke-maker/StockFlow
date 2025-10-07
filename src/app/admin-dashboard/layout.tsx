@@ -10,6 +10,8 @@ import {
   LineChart,
   Settings,
   Bell,
+  Search,
+  Plus,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -38,6 +40,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { createClient } from '@/lib/supabase/client';
 import { AiChat } from '@/components/ai/ai-chat';
+import { Input } from '@/components/ui/input';
 
 const menuItems = [
   { href: '/admin-dashboard', label: 'Dashboard', icon: Home },
@@ -97,15 +100,36 @@ function UserNav() {
   );
 }
 
-
 function Header() {
     const { isMobile } = useSidebar();
+    
+    // This is a placeholder for the actual add new logic
+    const handleAddNew = () => {
+        // This should probably trigger a global state or a context to open the form
+        console.log("Add new product triggered from header");
+    };
+
     return (
-        <header className="flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
-            <div className="flex-1">
-                {isMobile && <SidebarTrigger />}
+        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-primary px-4 md:px-6">
+            <div className="flex-1 text-primary-foreground">
+                {isMobile && <SidebarTrigger className="text-primary-foreground hover:bg-primary/20 hover:text-primary-foreground" />}
+                <div className="hidden md:flex items-center gap-2 text-lg font-semibold">
+                    <span>{`Inventory > Ready to Ship`}</span>
+                </div>
             </div>
+            
             <div className="flex flex-1 items-center justify-end gap-4">
+                 <div className="relative w-full max-w-sm">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input 
+                        type="search" 
+                        placeholder="Search..." 
+                        className="pl-10 bg-background/80 text-foreground"
+                    />
+                 </div>
+                 <Button onClick={handleAddNew}>
+                    <Plus className="mr-2 h-4 w-4" /> New
+                 </Button>
                  <UserNav />
             </div>
       </header>
@@ -121,12 +145,11 @@ export default function AdminDashboardLayout({
 
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar variant="sidebar" collapsible="icon">
         <SidebarHeader>
-          <div className="flex items-center gap-2 p-2">
-            <Package className="h-6 w-6 text-primary" />
-            <span className="text-lg font-semibold font-headline">StockFlow</span>
-          </div>
+          <Link href="/admin-dashboard" className="flex items-center gap-2 p-2">
+            <Package className="h-8 w-8 text-primary" />
+          </Link>
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
@@ -134,11 +157,13 @@ export default function AdminDashboardLayout({
               <SidebarMenuItem key={item.label}>
                 <Link href={item.href} passHref legacyBehavior>
                   <SidebarMenuButton
+                    variant="default"
+                    size="lg"
                     isActive={pathname === item.href}
                     tooltip={item.label}
                   >
                     <item.icon />
-                    <span>{item.label}</span>
+                    <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
                   </SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
@@ -150,22 +175,24 @@ export default function AdminDashboardLayout({
                 <SidebarMenuItem>
                     <Link href="/admin-dashboard/settings" passHref legacyBehavior>
                         <SidebarMenuButton
-                            isActive={pathname === "/admin-dashboard/settings"}
-                            tooltip="Settings"
+                             variant="default"
+                             size="lg"
+                             isActive={pathname === "/admin-dashboard/settings"}
+                             tooltip="Settings"
                         >
                             <Settings />
-                            <span>Settings</span>
+                            <span className="group-data-[collapsible=icon]:hidden">Settings</span>
                         </SidebarMenuButton>
                     </Link>
                 </SidebarMenuItem>
            </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset>
+      <div className="flex-1 flex flex-col">
         <Header />
-        <main className="flex-1 p-4 sm:px-6 sm:py-0">{children}</main>
+        <main className="flex-1 p-4 sm:px-6 sm:py-4 bg-muted/40">{children}</main>
         <AiChat />
-      </SidebarInset>
+      </div>
     </SidebarProvider>
   );
 }

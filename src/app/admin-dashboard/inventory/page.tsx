@@ -3,11 +3,11 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { InventoryTable, Product } from '@/components/inventory/inventory-table';
 import { InventoryForm } from '@/components/inventory/inventory-form';
+import { Button } from '@/components/ui/button';
+import { PlusCircle } from 'lucide-react';
 
 export default function InventoryPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -170,18 +170,7 @@ export default function InventoryPage() {
 
 
   return (
-    <div className="flex flex-col gap-4 py-4">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold">Inventory</h1>
-          <p className="text-muted-foreground">Manage your products here.</p>
-        </div>
-        <Button onClick={handleAddNew}>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add New Product
-        </Button>
-      </div>
-
+    <div className="flex flex-col gap-4">
       <InventoryForm
         isOpen={isFormOpen}
         onOpenChange={setIsFormOpen}
@@ -195,6 +184,7 @@ export default function InventoryPage() {
         onEdit={handleEdit}
         onDelete={handleDelete}
         loading={loading}
+        onAddNew={handleAddNew}
       />
     </div>
   );
