@@ -43,20 +43,11 @@ export async function createStaffMember(
 
   const { email, fullName, role, password } = parsed.data;
 
-  // We need to use the service role key to create users without email confirmation
-  // This would typically be done in a secure environment (like an edge function)
-  // For this example, we assume the server-side client has the necessary privileges.
-
-  // Create the user in Auth
+  // Step 1: Create the user in Auth
   const { data: authData, error: authError } = await supabase.auth.admin.createUser({
     email,
     password: password,
     email_confirm: true, // Auto-confirm the email for immediate login
-    user_metadata: {
-        full_name: fullName,
-        role: role,
-        manager_id: adminUser.id,
-    }
   });
 
   if (authError) {
@@ -67,23 +58,24 @@ export async function createStaffMember(
   if (!authData.user) {
     return { success: false, message: "Could not create user in Auth." };
   }
-
-  // The 'handle_new_user' trigger will create the profile,
-  // so we just need to update it with the manager_id and correct role/status.
+  
+  // Step 2: Insert the profile with the manager's ID
   const { error: profileError } = await supabase
     .from('profiles')
-    .update({
+    .insert({
+        id: authData.user.id,
+        full_name: fullName,
+        email: email,
         role: role,
         manager_id: adminUser.id,
         status: 'active' // Staff are active by default
-    })
-    .eq('id', authData.user.id);
+    });
   
   if (profileError) {
-    console.error("Profile update error:", profileError);
-    // Optional: attempt to clean up the created auth user
+    console.error("Profile insert error:", profileError);
+    // If profile insert fails, clean up the created auth user
     await supabase.auth.admin.deleteUser(authData.user.id);
-    return { success: false, message: `Failed to update profile: ${profileError.message}` };
+    return { success: false, message: `Failed to create profile: ${profileError.message}` };
   }
 
   return {
