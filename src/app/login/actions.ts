@@ -46,7 +46,6 @@ export async function login(
   }
 
   // Step 2: Fetch the user's profile to determine their role and status.
-  // RLS policies you've run will allow this query to succeed.
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("status, role")

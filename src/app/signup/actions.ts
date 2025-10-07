@@ -3,7 +3,6 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
 
 type State = {
   status: "success" | "error";
@@ -37,8 +36,8 @@ export async function signup(
 
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
-  // The database trigger 'handle_new_user' will now take care of creating the profile,
-  // setting the role to 'admin', the status to 'active', and confirming the email.
+  // The database trigger 'handle_new_user' will create the profile,
+  // set the role to 'admin', the status to 'active', and confirm the email.
   const { error } = await supabase.auth.signUp({
     email,
     password,
@@ -59,7 +58,10 @@ export async function signup(
     };
   }
   
-  // On successful signup, redirect to the main login page.
-  // The user can now log in immediately.
-  redirect('/login');
+  // On successful signup, return a success message.
+  // The user will be prompted to log in on the client side.
+  return {
+      status: "success",
+      message: "Account created! You may now log in.",
+  }
 }

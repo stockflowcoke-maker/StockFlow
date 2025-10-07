@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, AlertCircle, Loader2 } from "lucide-react";
+import { Package, AlertCircle, CheckCircle } from "lucide-react";
 
 function SignupButton() {
   const { pending } = useFormStatus();
@@ -42,35 +42,26 @@ function StatusAlert({
       bgColor: "bg-destructive/10",
       borderColor: "border-destructive/20",
       textColor: "text-destructive",
-      isSpinning: false,
     },
     success: {
-        Icon: Loader2,
+        Icon: CheckCircle,
         bgColor: "bg-green-500/10",
         borderColor: "border-green-500/20",
-        textColor: "text-slate-800",
-        isSpinning: true,
+        textColor: "text-green-700",
     }
   }[status];
 
   if (!alertConfig) return null;
 
-  const { Icon, bgColor, borderColor, textColor, isSpinning } = alertConfig;
+  const { Icon, bgColor, borderColor, textColor } = alertConfig;
   
   return (
     <div
       className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${bgColor} ${borderColor} ${textColor}`}
     >
-      <Icon className={`h-5 w-5 mt-0.5 flex-shrink-0 ${isSpinning ? 'animate-spin' : ''}`} />
+      <Icon className={`h-5 w-5 mt-0.5 flex-shrink-0`} />
       <div className="flex-1 space-y-2">
         <p className="font-bold">{message}</p>
-        {status === 'success' && (
-             <div className="text-sm space-y-1">
-                <p>
-                    Account created! Redirecting you to login...
-                </p>
-             </div>
-        )}
       </div>
     </div>
   );
@@ -98,7 +89,6 @@ export function SignupForm() {
             <CardContent className="space-y-6">
               {state && <StatusAlert status={state.status} message={state.message} />}
 
-                <>
                 <div className="space-y-2">
                     <Label htmlFor="fullName">Full Name</Label>
                     <Input
@@ -155,7 +145,6 @@ export function SignupForm() {
                     required
                     />
                 </div>
-                </>
 
               <div>
                 <SignupButton />
