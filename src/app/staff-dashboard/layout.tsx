@@ -6,6 +6,8 @@ import {
   Home,
   ShoppingCart,
   Settings,
+  Package,
+  Bell,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -36,7 +38,9 @@ import { useToast } from '@/hooks/use-toast';
 
 const menuItems = [
   { href: '/staff-dashboard', label: 'Dashboard', icon: Home },
+  { href: '/staff-dashboard/inventory', label: 'Inventory', icon: Package },
   { href: '/staff-dashboard/sales', label: 'Sales', icon: ShoppingCart },
+  { href: '/staff-dashboard/notifications', label: 'Notifications', icon: Bell },
 ];
 
 function UserNav() {
@@ -120,7 +124,7 @@ export default function StaffDashboardLayout({
 }) {
   const pathname = usePathname();
   const { toast } = useToast();
-  const [businessName, setBusinessName] = React.useState<string | null>(null);
+  const [businessProfile, setBusinessProfile] = React.useState<{business_name: string | null, image_url: string | null} | null>(null);
   const supabase = createClient();
 
   React.useEffect(() => {
@@ -139,17 +143,17 @@ export default function StaffDashboardLayout({
             return;
         }
 
-        // Manager's profile to get business name
+        // Manager's profile to get business name and logo
         const { data: managerProfile, error: managerError } = await supabase
             .from('profiles')
-            .select('business_name')
+            .select('business_name, image_url')
             .eq('id', staffProfile.manager_id)
             .single();
 
         if (managerError || !managerProfile) {
             toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch business information.' });
         } else {
-            setBusinessName(managerProfile.business_name);
+            setBusinessProfile(managerProfile);
         }
       }
     }
@@ -166,13 +170,14 @@ export default function StaffDashboardLayout({
         <SidebarHeader>
           <Link href="/staff-dashboard" className="flex items-center gap-2 p-2">
             <Avatar className="h-10 w-10">
+                <AvatarImage src={businessProfile?.image_url || undefined} alt="Business Logo" />
                 <AvatarFallback className="bg-primary text-primary-foreground font-bold">
-                  {getInitials(businessName)}
+                  {getInitials(businessProfile?.business_name)}
                 </AvatarFallback>
             </Avatar>
             <div className="flex flex-col group-data-[collapsible=icon]:hidden">
                 <span className="text-lg font-bold font-headline text-sidebar-foreground">
-                    {businessName || 'Business'}
+                    {businessProfile?.business_name || 'Business'}
                 </span>
                 <span className="text-xs text-muted-foreground">Staff Portal</span>
             </div>
@@ -186,7 +191,7 @@ export default function StaffDashboardLayout({
                   <SidebarMenuButton
                     variant="default"
                     size="lg"
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href) && (item.href !== '/staff-dashboard' || pathname === item.href)}
                     tooltip={item.label}
                   >
                     <item.icon />
@@ -200,15 +205,17 @@ export default function StaffDashboardLayout({
         <SidebarFooter>
            <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton
-                        variant="default"
-                        size="lg"
-                        disabled
-                        tooltip="Settings"
-                    >
-                        <Settings />
-                        <span className="group-data-[collapsible=icon]:hidden">Settings</span>
-                    </SidebarMenuButton>
+                     <Link href="/staff-dashboard/settings" passHref>
+                        <SidebarMenuButton
+                            variant="default"
+                            size="lg"
+                            disabled
+                            tooltip="Settings"
+                        >
+                            <Settings />
+                            <span className="group-data-[collapsible=icon]:hidden">Settings</span>
+                        </SidebarMenuButton>
+                     </Link>
                 </SidebarMenuItem>
            </SidebarMenu>
         </SidebarFooter>

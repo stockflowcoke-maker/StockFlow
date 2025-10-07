@@ -8,6 +8,7 @@ import { InventoryTable, Product } from '@/components/inventory/inventory-table'
 import { InventoryForm } from '@/components/inventory/inventory-form';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 export default function InventoryPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -17,24 +18,33 @@ export default function InventoryPage() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const supabase = createClient();
   const { toast } = useToast();
-
-  const fetchUser = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      setUser(user);
-    } else {
-      toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to view inventory.' });
-    }
-  }, [supabase.auth, toast]);
+  const pathname = usePathname();
+  const isStaffDashboard = pathname.startsWith('/staff-dashboard');
 
 
   const fetchProducts = useCallback(async () => {
-    if (!user) return;
     setLoading(true);
+    const { data: { user } } = await supabase.auth.getUser();
+     if (!user) {
+      toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to view inventory.' });
+      setLoading(false);
+      return;
+    }
+    setUser(user);
+
+    const { data: profile } = await supabase.from('profiles').select('manager_id, role').eq('id', user.id).single();
+    const managerId = profile?.role === 'staff' ? profile.manager_id : user.id;
+
+     if (!managerId) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not determine the business owner.' });
+        setLoading(false);
+        return;
+    }
+
     const { data, error } = await supabase
       .from('products')
       .select('*')
-      .eq('user_id', user.id)
+      .eq('user_id', managerId)
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -43,30 +53,27 @@ export default function InventoryPage() {
       setProducts(data as Product[]);
     }
     setLoading(false);
-  }, [user, supabase, toast]);
+  }, [supabase, toast]);
+
 
   useEffect(() => {
-    fetchUser();
-  }, [fetchUser]);
-
-  useEffect(() => {
-    if (user) {
-      fetchProducts();
-    }
-  }, [user, fetchProducts]);
+    fetchProducts();
+  }, [fetchProducts]);
 
   const handleEdit = (product: Product) => {
+    if (isStaffDashboard) return;
     setEditingProduct(product);
     setIsFormOpen(true);
   };
 
   const handleAddNew = () => {
+    if (isStaffDashboard) return;
     setEditingProduct(null);
     setIsFormOpen(true);
   };
 
   const handleDelete = async (productId: string) => {
-    if (!user) return;
+    if (isStaffDashboard || !user) return;
 
     const { error } = await supabase
       .from('products')
@@ -82,7 +89,7 @@ export default function InventoryPage() {
   };
 
   const handleFormSave = async (values: Omit<Product, 'id' | 'created_at' | 'user_id'>) => {
-    if (!user) return;
+    if (isStaffDashboard || !user) return;
 
     // Barcode uniqueness check
     if (values.barcode) {
@@ -171,13 +178,15 @@ export default function InventoryPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <InventoryForm
-        isOpen={isFormOpen}
-        onOpenChange={setIsFormOpen}
-        onSave={handleFormSave}
-        product={editingProduct}
-        onBarcodeScanned={handleBarcodeScan}
-      />
+      {!isStaffDashboard && (
+        <InventoryForm
+          isOpen={isFormOpen}
+          onOpenChange={setIsFormOpen}
+          onSave={handleFormSave}
+          product={editingProduct}
+          onBarcodeScanned={handleBarcodeScan}
+        />
+      )}
 
       <InventoryTable
         data={products}
@@ -185,6 +194,7 @@ export default function InventoryPage() {
         onDelete={handleDelete}
         loading={loading}
         onAddNew={handleAddNew}
+        isStaff={isStaffDashboard}
       />
     </div>
   );

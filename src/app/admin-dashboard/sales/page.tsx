@@ -22,7 +22,6 @@ export default function SalesPage() {
   const fetchProducts = useCallback(async (userId: string) => {
     setLoading(true);
     
-    // First, find the manager ID if the current user is a staff member
     const { data: profile } = await supabase.from('profiles').select('manager_id, role').eq('id', userId).single();
     
     const managerId = profile?.role === 'staff' ? profile.manager_id : userId;
@@ -58,7 +57,7 @@ export default function SalesPage() {
         }
     }
     getUserAndFetchProducts();
-  }, [supabase, toast, fetchProducts]);
+  }, [supabase.auth, toast, fetchProducts]);
 
   const addToCart = (product: Product) => {
     setCart((prevCart) => {
@@ -109,12 +108,20 @@ export default function SalesPage() {
         return;
     }
 
+    const { data: profile } = await supabase.from('profiles').select('manager_id, role').eq('id', user.id).single();
+    const managerId = profile?.role === 'staff' ? profile.manager_id : user.id;
+
+     if (!managerId) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not determine the business owner for stock update.' });
+        return;
+    }
+
     // 1. Create a single sale entry
     const totalAmount = cart.reduce((acc, item) => acc + item.selling_price * item.quantity, 0);
     const { data: saleData, error: saleError } = await supabase
         .from('sales')
         .insert({
-            user_id: user.id, // The sale is recorded against the staff member who made it
+            user_id: user.id, 
             total_amount: totalAmount,
         })
         .select()
@@ -137,28 +144,24 @@ export default function SalesPage() {
 
     if (saleItemsError) {
         toast({ variant: 'destructive', title: 'Checkout Error', description: saleItemsError.message });
-        // Consider deleting the created sale record here for consistency
         return;
     }
 
     // 3. Update stock for each product
-    const stockUpdates = cart.map(item => 
-        supabase
-            .from('products')
-            .update({ current_stock: item.current_stock - item.quantity })
-            .eq('id', item.id)
-    );
+    for (const item of cart) {
+        const { error: stockUpdateError } = await supabase.rpc('update_stock', {
+            product_id: item.id,
+            quantity_sold: item.quantity
+        });
 
-    const updateResults = await Promise.all(stockUpdates);
-    const updateErrors = updateResults.filter(res => res.error);
-
-    if (updateErrors.length > 0) {
-        toast({ variant: 'destructive', title: 'Stock Update Error', description: "Some products could not be updated. Please check inventory manually." });
+        if (stockUpdateError) {
+            toast({ variant: 'warning', title: 'Stock Update Warning', description: `Could not update stock for ${item.name}. Please check manually.` });
+        }
     }
 
     toast({ title: 'Checkout Successful', description: 'Sale has been recorded and inventory updated.' });
     setCart([]);
-    if(user) fetchProducts(user.id); // Refresh products to show updated stock
+    if(user) fetchProducts(user.id);
 };
 
 
@@ -190,3 +193,4 @@ export default function SalesPage() {
     </div>
   );
 }
+
