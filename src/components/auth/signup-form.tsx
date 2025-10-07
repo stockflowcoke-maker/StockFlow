@@ -46,7 +46,7 @@ function StatusAlert({
         Icon: CheckCircle,
         bgColor: "bg-success/10",
         borderColor: "border-success/20",
-        textColor: "text-success-foreground",
+        textColor: "text-slate-800",
     }
   }[status];
 
@@ -59,12 +59,18 @@ function StatusAlert({
       className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${bgColor} ${borderColor} ${textColor}`}
     >
       <Icon className="h-5 w-5 mt-0.5" />
-      <div className="flex-1 space-y-1">
+      <div className="flex-1 space-y-2">
         <p className="font-medium">{message}</p>
         {status === 'success' && (
-             <p className="text-sm">
-                You can now <Link href="/login" className="font-semibold text-primary hover:underline">return to the login page</Link>.
-             </p>
+             <div className="text-sm space-y-1">
+                <p>
+                    To expedite the approval process, please call or text:
+                    <strong className="font-semibold"> +254708889016</strong>.
+                </p>
+                <p>
+                    Once approved, you can <Link href="/login" className="font-semibold text-primary hover:underline">return to the login page</Link>.
+                </p>
+             </div>
         )}
       </div>
     </div>

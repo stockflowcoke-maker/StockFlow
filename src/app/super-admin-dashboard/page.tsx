@@ -5,6 +5,9 @@ import { Users, Hourglass } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Suspense } from "react";
 
+// This forces the page to be dynamically rendered, ensuring fresh data.
+export const dynamic = 'force-dynamic';
+
 async function getStats() {
     const supabase = createClient();
     const [
