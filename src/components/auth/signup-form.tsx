@@ -23,7 +23,7 @@ function SignupButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" className="w-full" aria-disabled={pending}>
-      {pending ? "Creating Account..." : "Create Account"}
+      {pending ? "Creating Account..." : "Create Account & Go to Dashboard"}
     </Button>
   );
 }
@@ -64,9 +64,7 @@ function StatusAlert({
       <div className="flex-1 space-y-2">
         <p className="font-bold">{message}</p>
          {status === 'success' && (
-            <Button asChild variant="link" className="p-0 h-auto font-bold">
-                <Link href="/login">Click here to Login</Link>
-            </Button>
+            <p>You will be redirected shortly.</p>
         )}
       </div>
     </div>

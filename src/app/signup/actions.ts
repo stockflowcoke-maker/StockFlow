@@ -3,6 +3,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 
 type State = {
   status: "success" | "error";
@@ -38,7 +39,8 @@ export async function signup(
 
   // The database trigger 'handle_new_user' will create the profile.
   // We pass the extra details in the options.data object.
-  const { error } = await supabase.auth.signUp({
+  // email_confirm is false by default in the trigger, allowing immediate login.
+  const { data: authData, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -57,10 +59,14 @@ export async function signup(
     };
   }
 
-  // On successful signup, return a success message.
-  // The user will be prompted to log in on the client side.
+  if (authData.user) {
+    // On successful signup, redirect to the admin dashboard.
+    redirect("/admin-dashboard");
+  }
+
+  // This part should ideally not be reached if redirect works.
   return {
       status: "success",
-      message: "Account created! You may now log in.",
+      message: "Account created! Redirecting...",
   };
 }

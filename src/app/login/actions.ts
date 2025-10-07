@@ -45,25 +45,28 @@ export async function login(
     };
   }
   
-  // NOTE: The profile check is now removed from here. It will be handled
-  // by the individual dashboard layouts. This prevents the "profile not found"
-  // race condition error during login. The user's role will determine
-  // which dashboard they are sent to.
-
-  // Re-fetch profile just to get the role for redirection.
-  // The layout will do a more robust check.
+  // The robust profile check is now handled by the individual dashboard layouts.
+  // We just need to get the role for redirection.
   const { data: profile } = await supabase
     .from("profiles")
     .select("role")
     .eq("id", authData.user.id)
     .single();
 
+  if (!profile) {
+      await supabase.auth.signOut();
+      return {
+        status: "error",
+        message: "Your profile could not be found. Please contact support.",
+      };
+  }
+
   // Step 2: Redirect based on role.
   switch (profile?.role) {
     case "super_admin":
-      return redirect("/super-admin-dashboard");
+      redirect("/super-admin-dashboard");
     case "admin":
-      return redirect("/admin-dashboard");
+      redirect("/admin-dashboard");
     case "staff":
     case "cashier":
     case "stock_manager":
@@ -73,8 +76,6 @@ export async function login(
         message: "Staff members must use the Staff Login page.",
       };
     default:
-      // This will handle the case where the profile might not be found immediately.
-      // The user will see this message and can try logging in again after a moment.
       await supabase.auth.signOut();
       return {
         status: "error",
