@@ -43,8 +43,7 @@ import { AiChat } from '@/components/ai/ai-chat';
 const menuItems = [
   { href: '/super-admin-dashboard', label: 'Dashboard', icon: Home },
   { href: '/super-admin-dashboard/clients', label: 'Clients', icon: Users },
-  { href: '/super-admin-dashboard/products', label: 'Products', icon: Package },
-  { href: '/super-admin-dashboard/reports', label: 'Reports', icon: LineChart },
+  { href: '/super-admin-dashboard/reports', label: 'System Reports', icon: LineChart },
   { href: '/super-admin-dashboard/announcements', label: 'Announcements', icon: Megaphone },
   { href: '/super-admin-dashboard/ai-insights', label: 'AI Insights', icon: BrainCircuit },
 ];

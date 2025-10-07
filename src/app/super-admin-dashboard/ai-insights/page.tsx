@@ -1,4 +1,5 @@
 
+
 export default function AiInsightsPage() {
     return (
         <div className="flex flex-col gap-4 py-4">
