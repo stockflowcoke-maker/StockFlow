@@ -56,7 +56,7 @@ export async function login(
     await supabase.auth.signOut();
     return {
       status: "error",
-      message: "what is up with this error ... i have created the account why does it tell me that",
+      message: "Your profile could not be found. Please contact support.",
     };
   }
 
