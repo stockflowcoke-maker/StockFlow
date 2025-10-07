@@ -1,8 +1,7 @@
 
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { useFormStatus } from "react-dom";
+import React, { useState, useTransition } from "react";
 import { signup } from "@/app/signup/actions";
 import {
   Card,
@@ -16,74 +15,37 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
-import React from "react";
+import { Package, AlertCircle, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-function SignupButton() {
-  const { pending } = useFormStatus();
+function StatusAlert({ message }: { message: string | null; }) {
+  if (!message) return null;
+
   return (
-    <Button type="submit" className="w-full" aria-disabled={pending}>
-      {pending ? "Creating Account..." : "Create Account & Go to Dashboard"}
-    </Button>
-  );
-}
-
-function StatusAlert({
-  status,
-  message,
-}: {
-  status: "error" | "success" | null;
-  message: string | null;
-}) {
-  if (!status || !message) return null;
-
-  const isSuccess = status === 'success';
-
-  const alertConfig = {
-    error: {
-      Icon: AlertCircle,
-      bgColor: "bg-destructive/10",
-      borderColor: "border-destructive/20",
-      textColor: "text-destructive",
-    },
-    success: {
-        Icon: Loader2,
-        bgColor: "bg-green-500/10",
-        borderColor: "border-green-500/20",
-        textColor: "text-green-700",
-    }
-  }[status];
-
-  if (!alertConfig) return null;
-
-  const { Icon, bgColor, borderColor, textColor } = alertConfig;
-  
-  return (
-    <div
-      className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${bgColor} ${borderColor} ${textColor}`}
-    >
-      <Icon className={`h-5 w-5 mt-0.5 flex-shrink-0 ${isSuccess ? 'animate-spin' : ''}`} />
-      <div className="flex-1 space-y-2">
-        <p className="font-bold">{message}</p>
-         {status === 'success' && (
-            <p>You will be redirected shortly.</p>
-        )}
+    <div className="flex items-start space-x-3 rounded-lg border bg-destructive/10 border-destructive/20 text-destructive p-4 text-sm">
+      <AlertCircle className="h-5 w-5 mt-0.5 flex-shrink-0" />
+      <div className="flex-1 space-y-1">
+        <p className="font-medium">{message}</p>
       </div>
     </div>
   );
 }
 
+
 export function SignupForm() {
-  const [state, formAction] = useActionState(signup, null);
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
   const router = useRouter();
 
-  useEffect(() => {
-    if (state?.status === 'success') {
-      // Redirect to the dashboard on successful signup
-      router.push('/admin-dashboard');
-    }
-  }, [state, router]);
+  const handleSubmit = (formData: FormData) => {
+    setError(null);
+    startTransition(async () => {
+      const result = await signup(null, formData);
+      if (result?.status === 'error') {
+        setError(result.message);
+      }
+    });
+  };
 
   return (
     <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8">
@@ -100,9 +62,9 @@ export function SignupForm() {
             </CardDescription>
           </CardHeader>
 
-          <form action={formAction}>
+          <form action={handleSubmit}>
             <CardContent className="space-y-6">
-              {state && <StatusAlert status={state.status} message={state.message} />}
+              {error && <StatusAlert message={error} />}
 
                 <div className="space-y-2">
                     <Label htmlFor="fullName">Full Name</Label>
@@ -162,7 +124,14 @@ export function SignupForm() {
                 </div>
 
               <div>
-                <SignupButton />
+                <Button type="submit" className="w-full" aria-disabled={isPending}>
+                    {isPending ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Creating Account...
+                        </>
+                    ) : "Create Account & Go to Dashboard"}
+                </Button>
               </div>
             </CardContent>
           </form>

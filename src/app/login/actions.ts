@@ -54,7 +54,7 @@ export async function login(
     .single();
 
   if (!profile) {
-      await supabase.auth.signOut();
+      await supabase.auth.sign();
       return {
         status: "error",
         message: "Your profile could not be found. Please contact support.",
