@@ -249,8 +249,8 @@ export type Database = {
       }
       update_stock: {
         Args: {
-          product_id: string
-          quantity_sold: number
+          p_product_id: string
+          p_quantity_sold: number
         }
         Returns: undefined
       }

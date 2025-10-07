@@ -150,8 +150,8 @@ export default function SalesPage() {
     // 3. Update stock for each product
     for (const item of cart) {
         const { error: stockUpdateError } = await supabase.rpc('update_stock', {
-            product_id: item.id,
-            quantity_sold: item.quantity
+            p_product_id: item.id,
+            p_quantity_sold: item.quantity
         });
 
         if (stockUpdateError) {
@@ -194,3 +194,4 @@ export default function SalesPage() {
   );
 }
 
+    
