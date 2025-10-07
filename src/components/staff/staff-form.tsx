@@ -20,6 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import {
     Select,
@@ -35,7 +36,13 @@ const formSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
   role: z.enum(['cashier', 'stock_manager']),
+  password: z.string().min(6, 'Password must be at least 6 characters.'),
+  confirmPassword: z.string(),
+}).refine(data => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
 });
+
 
 export type StaffFormValues = z.infer<typeof formSchema>;
 
@@ -53,6 +60,8 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
       fullName: '',
       email: '',
       role: 'cashier',
+      password: '',
+      confirmPassword: '',
     },
   });
 
@@ -64,12 +73,16 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
           email: staffMember.email || '',
           // @ts-ignore
           role: staffMember.role || 'cashier',
+          password: '',
+          confirmPassword: '',
         });
       } else {
         form.reset({
           fullName: '',
           email: '',
           role: 'cashier',
+          password: '',
+          confirmPassword: '',
         });
       }
     }
@@ -79,11 +92,16 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
     onSave(values);
   };
 
+  const isEditMode = !!staffMember;
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>{staffMember ? 'Edit Staff Member' : 'Add New Staff Member'}</DialogTitle>
+          <DialogDescription>
+            {isEditMode ? "Update the details for this staff member." : "Create credentials for a new staff member to access the system."}
+          </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -107,7 +125,7 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
                 <FormItem>
                   <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="e.g. jane.doe@example.com" {...field} disabled={!!staffMember} />
+                    <Input type="email" placeholder="e.g. jane.doe@example.com" {...field} disabled={isEditMode} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -134,6 +152,38 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
                 </FormItem>
               )}
             />
+            {!isEditMode && (
+                <>
+                 <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Password</FormLabel>
+                        <FormControl>
+                            <Input type="password" placeholder="Create a strong password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                    control={form.control}
+                    name="confirmPassword"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Confirm Password</FormLabel>
+                        <FormControl>
+                            <Input type="password" placeholder="Confirm the password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                 />
+                </>
+            )}
+
+
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
               <Button type="submit">Save Staff Member</Button>

@@ -13,12 +13,13 @@ const schema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
   role: z.enum(['cashier', 'stock_manager']),
+  password: z.string().min(6, 'Password must be at least 6 characters.'),
+  confirmPassword: z.string(),
+}).refine(data => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
 });
 
-// A simple function to generate a random password
-const generateTemporaryPassword = () => {
-    return Math.random().toString(36).slice(-8);
-}
 
 export async function createStaffMember(
   values: z.infer<typeof schema>
@@ -40,8 +41,7 @@ export async function createStaffMember(
     };
   }
 
-  const { email, fullName, role } = parsed.data;
-  const temporaryPassword = generateTemporaryPassword();
+  const { email, fullName, role, password } = parsed.data;
 
   // We need to use the service role key to create users without email confirmation
   // This would typically be done in a secure environment (like an edge function)
@@ -50,7 +50,7 @@ export async function createStaffMember(
   // Create the user in Auth
   const { data: authData, error: authError } = await supabase.auth.admin.createUser({
     email,
-    password: temporaryPassword,
+    password: password,
     email_confirm: true, // Auto-confirm the email
     user_metadata: {
         full_name: fullName,
@@ -86,12 +86,8 @@ export async function createStaffMember(
     return { success: false, message: `Failed to update profile: ${profileError.message}` };
   }
 
-  // TODO: In a real app, you would email this password to the user.
-  // For now, we'll just return a success message.
-  console.log(`Staff created. Email: ${email}, Temp Password: ${temporaryPassword}`);
-
   return {
     success: true,
-    message: `Staff member created successfully. Their temporary password is: ${temporaryPassword}`,
+    message: `Staff member created successfully.`,
   };
 }

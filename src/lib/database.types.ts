@@ -70,6 +70,7 @@ export type Database = {
           role: string | null
           status: string | null
           updated_at: string | null
+          last_login: string | null
         }
         Insert: {
           business_name?: string | null
@@ -83,6 +84,7 @@ export type Database = {
           role?: string | null
           status?: string | null
           updated_at?: string | null
+          last_login?: string | null
         }
         Update: {
           business_name?: string | null
@@ -96,6 +98,7 @@ export type Database = {
           role?: string | null
           status?: string | null
           updated_at?: string | null
+          last_login?: string | null
         }
         Relationships: [
           {
