@@ -50,6 +50,18 @@ export default function ProductDetailPage() {
         });
     }
 
+    const logActivity = useCallback(async (user_id: string, product_name: string) => {
+        const { error } = await supabase.rpc('log_staff_activity', {
+            staff_id_param: user_id,
+            action_param: 'view_product',
+            product_id_param: id,
+            details_param: `Viewed details for product: ${product_name}`
+        });
+        if (error) {
+            console.warn("Failed to log activity:", error.message);
+        }
+    }, [supabase, id]);
+
     const fetchProductAndHistory = useCallback(async () => {
         setLoading(true);
         const { data: { user } } = await supabase.auth.getUser();
@@ -73,6 +85,9 @@ export default function ProductDetailPage() {
             return;
         }
         setProduct(productData as Product);
+
+        // Log the activity
+        logActivity(user.id, productData.name);
 
         // Fetch sales history
         const { data: historyData, error: historyError } = await supabase
@@ -98,7 +113,7 @@ export default function ProductDetailPage() {
         }
 
         setLoading(false);
-    }, [id, supabase, toast, router]);
+    }, [id, supabase, toast, router, logActivity]);
 
     useEffect(() => {
         if (id) {

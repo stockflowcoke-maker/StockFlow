@@ -191,12 +191,69 @@ export type Database = {
           },
         ]
       }
+      staff_activity_logs: {
+        Row: {
+          id: string;
+          created_at: string;
+          staff_id: string;
+          action: string;
+          product_id: string | null;
+          details: string | null;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          staff_id: string;
+          action: string;
+          product_id?: string | null;
+          details?: string | null;
+        };
+        Update: {
+          id?: string;
+          created_at?: string;
+          staff_id?: string;
+          action?: string;
+          product_id?: string | null;
+          details?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_activity_logs_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "staff_activity_logs_staff_id_fkey";
+            columns: ["staff_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      log_staff_activity: {
+        Args: {
+          staff_id_param: string;
+          action_param: string;
+          details_param: string;
+          product_id_param?: string;
+        };
+        Returns: undefined;
+      };
+      update_stock: {
+        Args: {
+          product_id: string;
+          quantity_sold: number;
+        };
+        Returns: undefined;
+      };
     }
     Enums: {
       [_ in never]: never
