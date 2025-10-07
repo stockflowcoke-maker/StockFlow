@@ -107,6 +107,11 @@ export default function InventoryPage() {
 
   const handleFormSave = async (values: Omit<Product, 'id' | 'created_at' | 'user_id'>) => {
     if (isStaffDashboard || !user) return;
+    const { data: { user: currentUser } } = await supabase.auth.getUser();
+    if (!currentUser) {
+        toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to save a product.' });
+        return;
+    }
 
     // Barcode uniqueness check
     if (values.barcode) {
@@ -114,7 +119,7 @@ export default function InventoryPage() {
             .from('products')
             .select('id')
             .eq('barcode', values.barcode)
-            .eq('user_id', user.id)
+            .eq('user_id', currentUser.id)
             .single();
 
         if (data && data.id !== editingProduct?.id) {
@@ -154,7 +159,7 @@ export default function InventoryPage() {
         .from('products')
         .insert([{ 
             ...values, 
-            user_id: user.id 
+            user_id: currentUser.id 
         }])
 
       if (error) {
@@ -220,4 +225,3 @@ export default function InventoryPage() {
     </div>
   );
 }
-

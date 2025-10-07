@@ -36,8 +36,7 @@ export default function StaffPage() {
         if (error) {
             toast({ variant: 'destructive', title: 'Error fetching staff', description: error.message });
         } else {
-            // @ts-ignore
-            setStaff(data as StaffProfile[]);
+            setStaff(data || []);
         }
         setLoading(false);
     }, [supabase, toast]);

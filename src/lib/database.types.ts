@@ -70,7 +70,7 @@ export type Database = {
           manager_id: string | null
           phone_number: string | null
           role: string | null
-          status: "active" | "pending" | "rejected" | null
+          status: string | null
           updated_at: string | null
         }
         Insert: {
@@ -85,7 +85,7 @@ export type Database = {
           manager_id?: string | null
           phone_number?: string | null
           role?: string | null
-          status?: "active" | "pending" | "rejected" | null
+          status?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -100,7 +100,7 @@ export type Database = {
           manager_id?: string | null
           phone_number?: string | null
           role?: string | null
-          status?: "active" | "pending" | "rejected" | null
+          status?: string | null
           updated_at?: string | null
         }
         Relationships: [
@@ -347,3 +347,4 @@ export type Enums<
     : never
 
 export type Profile = Tables<'profiles'>;
+export type Product = Tables<'products'>;
