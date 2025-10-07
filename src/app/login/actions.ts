@@ -1,4 +1,6 @@
+
 "use server";
+
 import { z } from "zod";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
 import { createClient } from "@supabase/supabase-js";
@@ -38,7 +40,7 @@ export async function login(_: any, formData: FormData): Promise<State> {
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 
-  // Fetch profile with Admin Client
+  // Fetch profile with Admin Client to bypass RLS for role checking
   const { data: profile, error: profileError } = await adminClient
     .from("profiles")
     .select("role, status")
@@ -47,7 +49,7 @@ export async function login(_: any, formData: FormData): Promise<State> {
 
   if (profileError || !profile) {
      await supabase.auth.signOut();
-    return { status: "error", message: "Profile not found" };
+    return { status: "error", message: "Profile not found. Please contact support." };
   }
 
   if (profile.status !== "active") {

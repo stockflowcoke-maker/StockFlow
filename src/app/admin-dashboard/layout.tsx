@@ -166,8 +166,9 @@ export default function AdminDashboardLayout({
 
   React.useEffect(() => {
     const checkUser = async () => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
+        const { data: { session } } = await supabase.auth.getSession();
+        
+        if (!session) {
             router.push('/login');
             return;
         }
@@ -175,19 +176,19 @@ export default function AdminDashboardLayout({
         const { data: profileData, error } = await supabase
             .from('profiles')
             .select('*')
-            .eq('id', user.id)
+            .eq('id', session.user.id)
             .single();
 
         if (error || !profileData) {
             toast({ variant: 'destructive', title: 'Profile Error', description: "Could not fetch your profile. Please log in again." });
-            supabase.auth.signOut();
+            await supabase.auth.signOut();
             router.push('/login');
             return;
         }
         
         if (profileData.role !== 'admin') {
             toast({ variant: 'destructive', title: 'Access Denied', description: 'You do not have permission to access this page.' });
-            supabase.auth.signOut();
+            await supabase.auth.signOut();
             router.push('/login');
             return;
         }
@@ -264,6 +265,14 @@ export default function AdminDashboardLayout({
         setEditingProduct(null); // Clear form for new product
     }
     return null;
+  }
+
+  if (!profile) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
   }
 
   return (
