@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Upload, Copy } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -51,7 +50,6 @@ export default function SettingsPage() {
             .from('profiles')
             .update({
                 business_name: profile.business_name,
-                // description: profile.description, // description is not in profiles table
                 phone_number: profile.phone_number
             })
             .eq('id', profile.id);
@@ -172,3 +170,5 @@ export default function SettingsPage() {
         </div>
     );
 }
+
+    

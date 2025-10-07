@@ -42,12 +42,13 @@ import { createClient } from '@/lib/supabase/client';
 import { AiChat } from '@/components/ai/ai-chat';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { InventoryForm } from '@/components/inventory/inventory-form';
+import { Product } from '@/components/inventory/inventory-table';
 
 const menuItems = [
   { href: '/admin-dashboard', label: 'Dashboard', icon: Home },
   { href: '/admin-dashboard/inventory', label: 'Inventory', icon: Package },
   { href: '/admin-dashboard/sales', label: 'Sales', icon: ShoppingCart },
-  { href: '/admin-dashboard/clients', label: 'Clients', icon: Contact },
   { href: '/admin-dashboard/staff', label: 'Staff', icon: Users },
   { href: '/admin-dashboard/reports', label: 'Reports', icon: LineChart },
   { href: '/admin-dashboard/notifications', label: 'Notifications', icon: Bell },
@@ -159,6 +160,7 @@ export default function AdminDashboardLayout({
   const pathname = usePathname();
   const { toast } = useToast();
   const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const [editingProduct, setEditingProduct] = React.useState<Product | null>(null);
   const [profile, setProfile] = React.useState<{business_name: string | null; image_url: string | null} | null>(null);
   const supabase = createClient();
 
@@ -181,10 +183,82 @@ export default function AdminDashboardLayout({
     }
     fetchProfile();
   }, [supabase, toast]);
+
+    const handleFormSave = async (values: Omit<Product, 'id' | 'created_at' | 'user_id'>) => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+
+        if (editingProduct) {
+        const { error } = await supabase
+            .from('products')
+            .update({
+            name: values.name,
+            description: values.description,
+            category: values.category,
+            barcode: values.barcode,
+            selling_price: values.selling_price,
+            buying_price: values.buying_price,
+            current_stock: values.current_stock,
+            })
+            .eq('id', editingProduct.id)
+        
+        if (error) {
+            toast({ variant: 'destructive', title: 'Error updating product', description: error.message });
+        } else {
+            toast({ title: 'Success', description: 'Product updated successfully.' });
+        }
+        } else {
+        const { error } = await supabase
+            .from('products')
+            .insert([{ 
+                ...values, 
+                user_id: user.id 
+            }])
+
+        if (error) {
+            toast({ variant: 'destructive', title: 'Error adding product', description: error.message });
+        } else {
+            toast({ title: 'Success', description: 'Product added successfully.' });
+        }
+        }
+        
+        setIsFormOpen(false);
+        setEditingProduct(null);
+        // Consider a better way to refresh data, e.g. state management or re-fetching in child
+    };
   
   const getInitials = (name: string | null | undefined) => {
     return name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'B';
   };
+
+  const handleAddNew = () => {
+    setEditingProduct(null);
+    setIsFormOpen(true);
+  }
+
+  const handleBarcodeScan = async (barcode: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+    const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('barcode', barcode)
+        .eq('user_id', user.id)
+        .single();
+    
+    if (data) {
+        toast({ title: 'Product Found', description: `Loaded details for ${data.name}.` });
+        setEditingProduct(data);
+        return data;
+    }
+    if (error && error.code !== 'PGRST116') {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch item by barcode.' });
+    } else {
+        toast({ title: 'New Barcode', description: 'No existing product found with this barcode. You can add it now.' });
+        setEditingProduct(null);
+    }
+    return null;
+  }
 
   return (
     <SidebarProvider>
@@ -242,9 +316,16 @@ export default function AdminDashboardLayout({
         </SidebarFooter>
       </Sidebar>
       <div className="flex-1 flex flex-col">
-        <Header onAddNew={() => setIsFormOpen(true)} />
+        <Header onAddNew={handleAddNew} />
         <main className="flex-1 p-4 sm:px-6 sm:py-4 bg-muted/40">{children}</main>
         <AiChat />
+         <InventoryForm
+          isOpen={isFormOpen}
+          onOpenChange={setIsFormOpen}
+          onSave={handleFormSave}
+          product={editingProduct}
+          onBarcodeScanned={handleBarcodeScan}
+        />
       </div>
     </SidebarProvider>
   );

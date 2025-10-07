@@ -59,49 +59,49 @@ export type Database = {
       }
       profiles: {
         Row: {
-          business_name: string | null
           business_id: string | null
+          business_name: string | null
           created_at: string | null
           email: string | null
           full_name: string | null
           id: string
           image_url: string | null
+          last_login: string | null
           manager_id: string | null
           phone_number: string | null
           role: string | null
           status: string | null
           updated_at: string | null
-          last_login: string | null
         }
         Insert: {
-          business_name?: string | null
           business_id?: string | null
+          business_name?: string | null
           created_at?: string | null
           email?: string | null
           full_name?: string | null
           id: string
           image_url?: string | null
+          last_login?: string | null
           manager_id?: string | null
           phone_number?: string | null
           role?: string | null
           status?: string | null
           updated_at?: string | null
-          last_login?: string | null
         }
         Update: {
-          business_name?: string | null
           business_id?: string | null
+          business_name?: string | null
           created_at?: string | null
           email?: string | null
           full_name?: string | null
           id?: string
           image_url?: string | null
+          last_login?: string | null
           manager_id?: string | null
           phone_number?: string | null
           role?: string | null
           status?: string | null
           updated_at?: string | null
-          last_login?: string | null
         }
         Relationships: [
           {
@@ -193,46 +193,46 @@ export type Database = {
       }
       staff_activity_logs: {
         Row: {
-          id: string;
-          created_at: string;
-          staff_id: string;
-          action: string;
-          product_id: string | null;
-          details: string | null;
-        };
+          action: string
+          created_at: string
+          details: string | null
+          id: number
+          product_id: string | null
+          staff_id: string
+        }
         Insert: {
-          id?: string;
-          created_at?: string;
-          staff_id: string;
-          action: string;
-          product_id?: string | null;
-          details?: string | null;
-        };
+          action: string
+          created_at?: string
+          details?: string | null
+          id?: number
+          product_id?: string | null
+          staff_id: string
+        }
         Update: {
-          id?: string;
-          created_at?: string;
-          staff_id?: string;
-          action?: string;
-          product_id?: string | null;
-          details?: string | null;
-        };
+          action?: string
+          created_at?: string
+          details?: string | null
+          id?: number
+          product_id?: string | null
+          staff_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "staff_activity_logs_product_id_fkey";
-            columns: ["product_id"];
-            isOneToOne: false;
-            referencedRelation: "products";
-            referencedColumns: ["id"];
+            foreignKeyName: "staff_activity_logs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "staff_activity_logs_staff_id_fkey";
-            columns: ["staff_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          }
-        ];
-      };
+            foreignKeyName: "staff_activity_logs_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -240,20 +240,20 @@ export type Database = {
     Functions: {
       log_staff_activity: {
         Args: {
-          staff_id_param: string;
-          action_param: string;
-          details_param: string;
-          product_id_param?: string;
-        };
-        Returns: undefined;
-      };
+          staff_id_param: string
+          action_param: string
+          details_param: string
+          product_id_param?: string
+        }
+        Returns: undefined
+      }
       update_stock: {
         Args: {
-          product_id: string;
-          quantity_sold: number;
-        };
-        Returns: undefined;
-      };
+          product_id: string
+          quantity_sold: number
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
@@ -347,3 +347,5 @@ export type Enums<
     : never
 
 export type Profile = Tables<'profiles'>;
+
+    

@@ -78,7 +78,7 @@ export default function AdminDashboardPage() {
     const formatCurrency = (value: number) => {
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
-            currency: 'USD',
+            currency: 'KES',
             minimumFractionDigits: 0,
             maximumFractionDigits: 0,
         }).format(value);
@@ -126,3 +126,5 @@ export default function AdminDashboardPage() {
       </div>
   );
 }
+
+    

@@ -52,8 +52,7 @@ type StaffTableProps = {
 };
 
 const StatusBadge = ({ status }: { status: StaffProfile["status"] }) => {
-    const variant = status === 'active' ? 'success' : 'secondary';
-    // @ts-ignore
+    const variant = status === 'active' ? 'default' : 'secondary';
     return <Badge variant={variant} className="capitalize">{status}</Badge>;
 };
 
@@ -88,7 +87,6 @@ export function StaffTable({ data, onEdit, onDeactivate, loading }: StaffTablePr
         {
             accessorKey: "status",
             header: "Status",
-            // @ts-ignore
             cell: ({ row }) => <StatusBadge status={row.getValue("status")} />,
         },
         {
@@ -96,7 +94,7 @@ export function StaffTable({ data, onEdit, onDeactivate, loading }: StaffTablePr
             header: "Last Login",
             cell: ({ row }) => (
             <div>
-                {row.getValue("last_login") ? new Date(row.getValue("last_login")).toLocaleString() : 'Never'}
+                {row.getValue("last_login") ? new Date(row.getValue("last_login") as string).toLocaleString() : 'Never'}
             </div>
             ),
         },
@@ -271,3 +269,5 @@ export function StaffTable({ data, onEdit, onDeactivate, loading }: StaffTablePr
     </Card>
   );
 }
+
+    
