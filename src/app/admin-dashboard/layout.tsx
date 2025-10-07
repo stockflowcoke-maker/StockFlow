@@ -47,6 +47,7 @@ const menuItems = [
   { href: '/admin-dashboard', label: 'Dashboard', icon: Home },
   { href: '/admin-dashboard/inventory', label: 'Inventory', icon: Package },
   { href: '/admin-dashboard/sales', label: 'Sales', icon: ShoppingCart },
+  { href: '/admin-dashboard/clients', label: 'Clients', icon: Contact },
   { href: '/admin-dashboard/staff', label: 'Staff', icon: Users },
   { href: '/admin-dashboard/reports', label: 'Reports', icon: LineChart },
   { href: '/admin-dashboard/notifications', label: 'Notifications', icon: Bell },
