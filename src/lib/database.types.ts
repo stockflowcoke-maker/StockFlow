@@ -59,9 +59,9 @@ export type Database = {
       }
       profiles: {
         Row: {
-          business_id: string | null
+          business_id: string
           business_name: string | null
-          created_at: string | null
+          created_at: string
           email: string | null
           full_name: string | null
           id: string
@@ -70,13 +70,13 @@ export type Database = {
           manager_id: string | null
           phone_number: string | null
           role: string | null
-          status: string | null
+          status: "active" | "pending" | "rejected" | null
           updated_at: string | null
         }
         Insert: {
-          business_id?: string | null
+          business_id?: string
           business_name?: string | null
-          created_at?: string | null
+          created_at?: string
           email?: string | null
           full_name?: string | null
           id: string
@@ -85,13 +85,13 @@ export type Database = {
           manager_id?: string | null
           phone_number?: string | null
           role?: string | null
-          status?: string | null
+          status?: "active" | "pending" | "rejected" | null
           updated_at?: string | null
         }
         Update: {
-          business_id?: string | null
+          business_id?: string
           business_name?: string | null
-          created_at?: string | null
+          created_at?: string
           email?: string | null
           full_name?: string | null
           id?: string
@@ -100,7 +100,7 @@ export type Database = {
           manager_id?: string | null
           phone_number?: string | null
           role?: string | null
-          status?: string | null
+          status?: "active" | "pending" | "rejected" | null
           updated_at?: string | null
         }
         Relationships: [
@@ -347,5 +347,3 @@ export type Enums<
     : never
 
 export type Profile = Tables<'profiles'>;
-
-    

@@ -131,11 +131,11 @@ export const columns: ColumnDef<Profile>[] = [
         cell: ({ row }) => <StatusBadge status={row.getValue("status")} />,
     },
     {
-        accessorKey: "updated_at",
-        header: "Last Updated",
+        accessorKey: "created_at",
+        header: "Date Joined",
         cell: ({ row }) => (
           <div>
-            {new Date(row.getValue("updated_at")).toLocaleDateString()}
+            {new Date(row.getValue("created_at")).toLocaleDateString()}
           </div>
         ),
     },

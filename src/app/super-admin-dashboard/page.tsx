@@ -40,7 +40,7 @@ async function getProfiles() {
         console.error("Error fetching profiles:", error);
         return [];
     }
-    return profiles;
+    return profiles || [];
 }
 
 export default async function SuperAdminDashboardPage() {

@@ -17,6 +17,6 @@ export async function updateClientStatus(id: string, status: "active" | "rejecte
         return { success: false, message: "Failed to update client status." };
     }
 
-    revalidatePath("/super-admin-dashboard/clients");
+    revalidatePath("/super-admin-dashboard");
     return { success: true, message: `Client status updated to ${status}.` };
 }
