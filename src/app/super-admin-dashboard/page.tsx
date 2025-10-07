@@ -16,6 +16,7 @@ type SuperAdminStats = {
     pendingApprovals: number;
     totalProducts: number;
     totalSalesValue: number;
+    totalStaff: number;
 }
 
 export default function SuperAdminDashboardPage() {
@@ -32,16 +33,18 @@ export default function SuperAdminDashboardPage() {
                 { count: totalClients, error: clientsError },
                 { count: pendingApprovals, error: pendingError },
                 { count: totalProducts, error: productsError },
-                { data: salesData, error: salesError }
+                { data: salesData, error: salesError },
+                { count: totalStaff, error: staffError }
             ] = await Promise.all([
                 supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'admin').eq('status', 'active'),
                 supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
                 supabase.from('products').select('*', { count: 'exact', head: true }),
-                supabase.from('sales').select('total_amount')
+                supabase.from('sales').select('total_amount'),
+                supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'staff')
             ]);
             
-            if (clientsError || pendingError || productsError || salesError) {
-                console.error("Error fetching super admin stats:", { clientsError, pendingError, productsError, salesError });
+            if (clientsError || pendingError || productsError || salesError || staffError) {
+                console.error("Error fetching super admin stats:", { clientsError, pendingError, productsError, salesError, staffError });
                 setLoading(false);
                 return;
             }
@@ -53,6 +56,7 @@ export default function SuperAdminDashboardPage() {
                 pendingApprovals: pendingApprovals ?? 0,
                 totalProducts: totalProducts ?? 0,
                 totalSalesValue: totalSalesValue,
+                totalStaff: totalStaff ?? 0,
             });
 
             setLoading(false);
@@ -73,7 +77,7 @@ export default function SuperAdminDashboardPage() {
     return (
         <div className="flex flex-col gap-4 py-4">
             <h1 className="text-2xl font-bold">Super Admin Dashboard</h1>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">
@@ -85,6 +89,20 @@ export default function SuperAdminDashboardPage() {
                   {loading ? <div className="text-2xl font-bold">...</div> : <div className="text-2xl font-bold">{stats?.totalClients ?? 0}</div>}
                   <p className="text-xs text-muted-foreground">
                     All approved businesses
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">
+                    Total Active Staff
+                  </CardTitle>
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  {loading ? <div className="text-2xl font-bold">...</div> : <div className="text-2xl font-bold">{stats?.totalStaff ?? 0}</div>}
+                  <p className="text-xs text-muted-foreground">
+                    Across all businesses
                   </p>
                 </CardContent>
               </Card>
