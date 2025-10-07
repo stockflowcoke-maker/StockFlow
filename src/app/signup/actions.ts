@@ -1,7 +1,6 @@
 "use server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { z } from 'zod';
-import { redirect } from 'next/navigation';
 
 type State = {
   status: "error" | "success";
@@ -18,8 +17,8 @@ const schema = z.object({
     .min(6, { message: "Password must be at least 6 characters." }),
 });
 
-export async function signup(
-  prevState: State | null,
+export async function signupAction(
+  prevState: State,
   formData: FormData
 ): Promise<State> {
   const supabase = createClient();
