@@ -37,9 +37,8 @@ export async function signup(
 
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
-  // The database trigger 'handle_new_user' will create the profile.
+  // The database trigger 'handle_new_user' will create the profile and confirm the email.
   // We pass the extra details in the options.data object.
-  // email_confirm is false by default in the trigger, allowing immediate login.
   const { data: authData, error } = await supabase.auth.signUp({
     email,
     password,
@@ -59,12 +58,8 @@ export async function signup(
     };
   }
 
-  if (authData.user) {
-    // On successful signup, redirect to the admin dashboard.
-    redirect("/admin-dashboard");
-  }
-
-  // This part should ideally not be reached if redirect works.
+  // On successful signup, simply return a success state.
+  // The client-side component will handle the redirection.
   return {
       status: "success",
       message: "Account created! Redirecting...",
