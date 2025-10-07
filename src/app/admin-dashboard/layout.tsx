@@ -229,7 +229,8 @@ export default function AdminDashboardLayout({
         
         setIsFormOpen(false);
         setEditingProduct(null);
-        window.location.reload();
+        // This is a simple way to refresh data. For a more sophisticated app, you might use a state management library.
+        window.location.reload(); 
     };
   
   const getInitials = (name: string | null | undefined) => {

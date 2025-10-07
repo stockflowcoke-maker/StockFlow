@@ -57,8 +57,17 @@ export default function StaffPage() {
     };
 
     const handleDeactivate = async (staffId: string) => {
-        // Placeholder for deactivation logic
-        toast({ title: 'Pending', description: 'Deactivation functionality to be implemented.' });
+        const { error } = await supabase
+            .from('profiles')
+            .update({ status: 'rejected' })
+            .eq('id', staffId);
+
+        if (error) {
+            toast({ variant: 'destructive', title: 'Error', description: `Failed to deactivate staff member: ${error.message}`});
+        } else {
+            toast({ title: 'Success', description: 'Staff member has been deactivated.' });
+            fetchStaff();
+        }
     };
 
     const handleFormSave = async (values: StaffFormValues) => {

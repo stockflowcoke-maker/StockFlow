@@ -73,6 +73,24 @@ export default function InventoryPage() {
   const handleDelete = async (productId: string) => {
     if (isStaffDashboard || !user) return;
 
+    // First, check if there are related sale_items
+    const { data: saleItems, error: saleItemsError } = await supabase
+      .from('sale_items')
+      .select('id')
+      .eq('product_id', productId)
+      .limit(1);
+
+    if (saleItemsError) {
+      toast({ variant: 'destructive', title: 'Error checking dependencies', description: saleItemsError.message });
+      return;
+    }
+
+    if (saleItems && saleItems.length > 0) {
+      toast({ variant: 'destructive', title: 'Cannot Delete Product', description: 'This product has associated sales records and cannot be deleted.' });
+      return;
+    }
+
+    // If no dependencies, proceed with deletion
     const { error } = await supabase
       .from('products')
       .delete()
@@ -85,6 +103,7 @@ export default function InventoryPage() {
       fetchProducts();
     }
   };
+
 
   const handleFormSave = async (values: Omit<Product, 'id' | 'created_at' | 'user_id'>) => {
     if (isStaffDashboard || !user) return;
@@ -152,11 +171,15 @@ export default function InventoryPage() {
 
   const handleBarcodeScan = async (barcode: string) => {
     if (!user) return null;
+    const { data: profile } = await supabase.from('profiles').select('manager_id, role').eq('id', user.id).single();
+    const managerId = profile?.role === 'staff' ? profile.manager_id : user.id;
+    if (!managerId) return null;
+
     const { data, error } = await supabase
         .from('products')
         .select('*')
         .eq('barcode', barcode)
-        .eq('user_id', user.id)
+        .eq('user_id', managerId)
         .single();
     
     if (data) {
@@ -197,3 +220,4 @@ export default function InventoryPage() {
     </div>
   );
 }
+

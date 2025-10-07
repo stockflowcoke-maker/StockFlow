@@ -19,12 +19,18 @@ export default function SalesPage() {
   const { toast } = useToast();
   const [user, setUser] = useState<any>(null);
 
-  const fetchProducts = useCallback(async (userId: string) => {
+  const fetchProducts = useCallback(async () => {
     setLoading(true);
-    
-    const { data: profile } = await supabase.from('profiles').select('manager_id, role').eq('id', userId).single();
-    
-    const managerId = profile?.role === 'staff' ? profile.manager_id : userId;
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+        toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in.' });
+        setLoading(false);
+        return;
+    }
+    setUser(user);
+
+    const { data: profile } = await supabase.from('profiles').select('manager_id, role').eq('id', user.id).single();
+    const managerId = profile?.role === 'staff' ? profile.manager_id : user.id;
 
     if (!managerId) {
         toast({ variant: 'destructive', title: 'Error', description: 'Could not determine the business owner.' });
@@ -46,18 +52,8 @@ export default function SalesPage() {
   }, [supabase, toast]);
 
   useEffect(() => {
-    const getUserAndFetchProducts = async () => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-            setUser(user);
-            fetchProducts(user.id);
-        } else {
-            toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in.' });
-            setLoading(false);
-        }
-    }
-    getUserAndFetchProducts();
-  }, [supabase.auth, toast, fetchProducts]);
+    fetchProducts();
+  }, [fetchProducts]);
 
   const addToCart = (product: Product) => {
     setCart((prevCart) => {
@@ -108,14 +104,6 @@ export default function SalesPage() {
         return;
     }
 
-    const { data: profile } = await supabase.from('profiles').select('manager_id, role').eq('id', user.id).single();
-    const managerId = profile?.role === 'staff' ? profile.manager_id : user.id;
-
-     if (!managerId) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not determine the business owner for stock update.' });
-        return;
-    }
-
     // 1. Create a single sale entry
     const totalAmount = cart.reduce((acc, item) => acc + item.selling_price * item.quantity, 0);
     const { data: saleData, error: saleError } = await supabase
@@ -143,7 +131,9 @@ export default function SalesPage() {
     const { error: saleItemsError } = await supabase.from('sale_items').insert(saleItems);
 
     if (saleItemsError) {
-        toast({ variant: 'destructive', title: 'Checkout Error', description: saleItemsError.message });
+        // Attempt to roll back the sale record if items fail
+        await supabase.from('sales').delete().eq('id', saleData.id);
+        toast({ variant: 'destructive', title: 'Checkout Error', description: `Could not record sale items: ${saleItemsError.message}` });
         return;
     }
 
@@ -161,7 +151,7 @@ export default function SalesPage() {
 
     toast({ title: 'Checkout Successful', description: 'Sale has been recorded and inventory updated.' });
     setCart([]);
-    if(user) fetchProducts(user.id);
+    fetchProducts();
 };
 
 
@@ -193,5 +183,3 @@ export default function SalesPage() {
     </div>
   );
 }
-
-    
