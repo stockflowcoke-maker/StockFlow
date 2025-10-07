@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect } from "react";
@@ -28,7 +27,7 @@ function SubmitButton() {
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Creating Account...
                 </>
-            ) : "Create Account & Go to Dashboard"}
+            ) : "Create Account"}
         </Button>
     )
 }
@@ -53,8 +52,6 @@ export function SignupForm() {
 
   useEffect(() => {
     if (state?.status === 'success') {
-      // The server action was successful, now the client handles the redirect.
-      // This avoids the "unexpected response" error.
       router.push('/admin-dashboard');
     }
   }, [state, router]);

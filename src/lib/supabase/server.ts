@@ -1,4 +1,3 @@
-
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -20,7 +19,6 @@ export function createClient(accessToken?: string) {
           cookieStore.set({ name, value: "", ...options });
         },
       },
-      // If an access token is provided, it will be used to authenticate the request.
       global: {
         headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       },

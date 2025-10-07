@@ -1,15 +1,12 @@
-
 "use server";
-
-import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { z } from 'zod';
+import { redirect } from 'next/navigation';
 
-// This is the new return type for our action.
-// It returns a clear success or error state without trying to redirect.
 type State = {
-  status: "success" | "error";
+  status: "error" | "success";
   message: string;
-};
+} | null;
 
 const schema = z.object({
   fullName: z.string().min(1, { message: "Full name is required." }),
@@ -67,7 +64,7 @@ export async function signup(
   }
 
   // On successful signup, return a success status.
-  // The client-side form will handle the redirect. This prevents the crash.
+  // The client-side form will handle the redirect.
   return {
     status: "success",
     message: "Account created successfully! Redirecting...",

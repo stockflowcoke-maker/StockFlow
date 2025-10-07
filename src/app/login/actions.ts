@@ -1,4 +1,3 @@
-
 "use server";
 
 import { z } from "zod";
@@ -60,7 +59,7 @@ export async function login(prevState: State, formData: FormData): Promise<State
   
   if (profile.status !== 'active') {
       await supabase.auth.signOut();
-      return { status: "rejected", message: "Your account is not active. Please contact support." };
+      return { status: "rejected", message: `Your account is ${profile.status}. Please contact support.` };
   }
 
   // Step 5: Redirect based on role
