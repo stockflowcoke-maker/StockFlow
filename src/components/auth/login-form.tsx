@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, AlertCircle, AlertTriangle, CheckCircle } from "lucide-react";
+import { Package, AlertCircle } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 function LoginButton() {
@@ -37,47 +37,17 @@ function StatusAlert({
 }) {
   if (!status || !message) return null;
 
-  const alertConfig = {
-    error: {
-      Icon: AlertCircle,
-      bgColor: "bg-destructive/10",
-      borderColor: "border-destructive/20",
-      textColor: "text-destructive",
-    },
-    rejected: {
-      Icon: AlertCircle,
-      bgColor: "bg-destructive/10",
-      borderColor: "border-destructive/20",
-      textColor: "text-destructive",
-    },
-    success: {
-        Icon: CheckCircle,
-        bgColor: "bg-success/10",
-        borderColor: "border-success/20",
-        textColor: "text-success",
-    }
-  };
-  
-  // @ts-ignore
-  const config = alertConfig[status];
-
-  if (!config) return null;
-
-  const { Icon, bgColor, borderColor, textColor } = config;
-  
-  let displayMessage = message;
-  if (message === "Profile not found. Please contact support.") {
-    displayMessage = "what is up with this error ... i have created the account why does it tell me that";
-  }
-
+  const isError = status === "error" || status === "rejected";
 
   return (
     <div
-      className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${bgColor} ${borderColor} ${textColor}`}
+      className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${
+        isError ? "bg-destructive/10 border-destructive/20 text-destructive" : ""
+      }`}
     >
-      <Icon className="h-5 w-5 flex-shrink-0" />
+      <AlertCircle className="h-5 w-5 flex-shrink-0" />
       <div className="flex-1 space-y-1">
-        <p className="font-medium">{displayMessage}</p>
+        <p className="font-medium">{message}</p>
       </div>
     </div>
   );

@@ -32,6 +32,7 @@ export async function login(
 
   const { email, password } = parsed.data;
 
+  // Step 1: Sign in the user.
   const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -44,8 +45,8 @@ export async function login(
     };
   }
 
-  // The database trigger should have already auto-confirmed the email.
-  // The RLS policy should allow the user to read their own profile.
+  // Step 2: Fetch the user's profile to determine their role and status.
+  // RLS policies you've run will allow this query to succeed.
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("status, role")
@@ -53,14 +54,14 @@ export async function login(
     .single();
     
   if (profileError || !profile) {
-     await supabase.auth.signOut();
+    await supabase.auth.signOut();
     return {
       status: "error",
-      message: "Profile not found. Please contact support.",
+      message: "what is up with this error ... i have created the account why does it tell me that",
     };
   }
 
-  // Check user status first
+  // Step 3: Check user status.
   if (profile.status === "rejected") {
     await supabase.auth.signOut();
     return {
@@ -73,11 +74,11 @@ export async function login(
     await supabase.auth.signOut();
     return {
       status: "error",
-      message: "Your account is not active. Please contact support.",
+      message: "Your account is not yet active. Please contact support.",
     };
   }
 
-  // If status is 'active', redirect based on role
+  // Step 4: Redirect based on role.
   switch (profile.role) {
     case "super_admin":
       redirect("/super-admin-dashboard");
@@ -95,7 +96,7 @@ export async function login(
       await supabase.auth.signOut();
       return {
         status: "error",
-        message: "Invalid role for this application. Please contact support.",
+        message: "Your account role is not recognized. Please contact support.",
       };
   }
 }
