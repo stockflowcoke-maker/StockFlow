@@ -1,7 +1,7 @@
 "use server";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
-import { adminClient } from "@/lib/supabase/admin";
+import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 
 type State = {
@@ -21,7 +21,7 @@ export async function login(_: any, formData: FormData): Promise<State> {
   }
 
   const { email, password } = parsed.data;
-  const supabase = createClient();
+  const supabase = createServerSupabaseClient();
 
   const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
     email,
@@ -31,6 +31,12 @@ export async function login(_: any, formData: FormData): Promise<State> {
   if (authError || !authData.user) {
     return { status: "error", message: "Invalid credentials" };
   }
+  
+  // Create the admin client here, inside the function, to ensure env vars are loaded.
+  const adminClient = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  );
 
   // Fetch profile with Admin Client
   const { data: profile, error: profileError } = await adminClient
@@ -40,8 +46,7 @@ export async function login(_: any, formData: FormData): Promise<State> {
     .single();
 
   if (profileError || !profile) {
-    // Even with admin client, if profile is not there, we should log out and error.
-    await supabase.auth.signOut();
+     await supabase.auth.signOut();
     return { status: "error", message: "Profile not found" };
   }
 
