@@ -34,7 +34,7 @@ export default function SuperAdminDashboardPage() {
                 { count: totalProducts, error: productsError },
                 { data: salesData, error: salesError }
             ] = await Promise.all([
-                supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'admin'),
+                supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'admin').eq('status', 'active'),
                 supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
                 supabase.from('products').select('*', { count: 'exact', head: true }),
                 supabase.from('sales').select('total_amount')
