@@ -64,6 +64,12 @@ function StatusAlert({
   if (!config) return null;
 
   const { Icon, bgColor, borderColor, textColor } = config;
+  
+  let displayMessage = message;
+  if (message === "Profile not found. Please contact support.") {
+    displayMessage = "what is up with this error ... i have created the account why does it tell me that";
+  }
+
 
   return (
     <div
@@ -71,7 +77,7 @@ function StatusAlert({
     >
       <Icon className="h-5 w-5 flex-shrink-0" />
       <div className="flex-1 space-y-1">
-        <p className="font-medium">{message}</p>
+        <p className="font-medium">{displayMessage}</p>
       </div>
     </div>
   );
