@@ -27,7 +27,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -44,6 +44,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { InventoryForm } from '@/components/inventory/inventory-form';
 import { Product } from '@/components/inventory/inventory-table';
+import { type Profile } from '@/lib/database.types';
 
 const menuItems = [
   { href: '/admin-dashboard', label: 'Dashboard', icon: Home },
@@ -51,11 +52,11 @@ const menuItems = [
   { href: '/admin-dashboard/sales', label: 'Sales', icon: ShoppingCart },
   { href: '/admin-dashboard/staff', label: 'Staff', icon: Users },
   { href: '/admin-dashboard/reports', label: 'Reports', icon: LineChart },
-  { href: '/admin-dashboard/notifications', label: 'Notifications', icon: Bell },
 ];
 
 function UserNav() {
   const supabase = createClient();
+  const router = useRouter();
   const [user, setUser] = React.useState<any>(null);
 
   React.useEffect(() => {
@@ -68,10 +69,10 @@ function UserNav() {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    window.location.href = '/login';
+    router.push('/login');
   };
 
-  const getInitials = (email: string) => {
+  const getInitials = (email: string | undefined) => {
     return email ? email.charAt(0).toUpperCase() : 'A';
   }
 
@@ -80,8 +81,8 @@ function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src="https://picsum.photos/seed/1/40/40" alt="User avatar" />
-            <AvatarFallback>{user ? getInitials(user.email) : 'A'}</AvatarFallback>
+            <AvatarImage src={user?.user_metadata?.avatar_url} alt="User avatar" />
+            <AvatarFallback>{getInitials(user?.email)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
@@ -100,11 +101,6 @@ function UserNav() {
                 Profile
             </DropdownMenuItem>
         </Link>
-        <Link href="/admin-dashboard/settings">
-            <DropdownMenuItem>
-                Settings
-            </DropdownMenuItem>
-        </Link>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut}>
           Log out
@@ -119,17 +115,17 @@ function Header({ onAddNew }: { onAddNew: () => void; }) {
     const pathname = usePathname();
 
     const getPageTitle = () => {
+        if (pathname === '/admin-dashboard') return 'Dashboard';
         const path = pathname.split('/').pop()?.replace('-', ' ');
-        // capitalize
         return path ? path.charAt(0).toUpperCase() + path.slice(1) : 'Dashboard';
     }
 
 
     return (
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-primary px-4 md:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
             <div className="flex items-center gap-2">
-                {isMobile && <SidebarTrigger className="text-primary-foreground hover:bg-primary/20 hover:text-primary-foreground" />}
-                <div className="hidden md:flex items-center gap-2 text-lg font-semibold text-primary-foreground">
+                {isMobile && <SidebarTrigger />}
+                <div className="hidden md:flex items-center gap-2 text-lg font-semibold">
                     <span>{`Home / ${getPageTitle()}`}</span>
                 </div>
             </div>
@@ -140,12 +136,14 @@ function Header({ onAddNew }: { onAddNew: () => void; }) {
                     <Input 
                         type="search" 
                         placeholder="Search products..." 
-                        className="pl-10 bg-background/80 text-foreground"
+                        className="pl-10"
                     />
                  </div>
-                 <Button onClick={onAddNew} variant="secondary" className="bg-blue-500 hover:bg-blue-600">
-                    <PlusCircle className="mr-2 h-4 w-4" /> Add New
-                 </Button>
+                 {pathname.includes('/inventory') && (
+                    <Button onClick={onAddNew} variant="default">
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Product
+                    </Button>
+                 )}
                  <UserNav />
             </div>
       </header>
@@ -161,70 +159,77 @@ export default function AdminDashboardLayout({
   const { toast } = useToast();
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(null);
-  const [profile, setProfile] = React.useState<{business_name: string | null; image_url: string | null} | null>(null);
+  const [profile, setProfile] = React.useState<Profile | null>(null);
   const supabase = createClient();
+  const router = useRouter();
+
 
   React.useEffect(() => {
-    const fetchProfile = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if(user) {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('business_name, image_url')
-          .eq('id', user.id)
-          .single();
-        
-        if (error) {
-          toast({ variant: 'destructive', title: 'Error fetching profile', description: error.message });
-        } else {
-          setProfile(data);
+    const checkUser = async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+            router.push('/login');
+            return;
         }
-      }
-    }
-    fetchProfile();
-  }, [supabase, toast]);
+
+        const { data: profileData, error } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', user.id)
+            .single();
+
+        if (error || !profileData) {
+            toast({ variant: 'destructive', title: 'Error fetching profile', description: error?.message });
+            supabase.auth.signOut();
+            router.push('/login');
+            return;
+        }
+        
+        if (profileData.role !== 'admin') {
+            toast({ variant: 'destructive', title: 'Access Denied', description: 'You do not have permission to access this page.' });
+            supabase.auth.signOut();
+            router.push('/login');
+            return;
+        }
+
+        setProfile(profileData);
+    };
+    checkUser();
+}, [supabase, router, toast]);
 
     const handleFormSave = async (values: Omit<Product, 'id' | 'created_at' | 'user_id'>) => {
         const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return;
+        if (!user) {
+            toast({ variant: 'destructive', title: 'Not authenticated'});
+            return;
+        };
 
         if (editingProduct) {
-        const { error } = await supabase
-            .from('products')
-            .update({
-            name: values.name,
-            description: values.description,
-            category: values.category,
-            barcode: values.barcode,
-            selling_price: values.selling_price,
-            buying_price: values.buying_price,
-            current_stock: values.current_stock,
-            })
-            .eq('id', editingProduct.id)
-        
-        if (error) {
-            toast({ variant: 'destructive', title: 'Error updating product', description: error.message });
+            const { error } = await supabase
+                .from('products')
+                .update({ ...values })
+                .eq('id', editingProduct.id)
+            
+            if (error) {
+                toast({ variant: 'destructive', title: 'Error updating product', description: error.message });
+            } else {
+                toast({ title: 'Success', description: 'Product updated successfully.' });
+            }
         } else {
-            toast({ title: 'Success', description: 'Product updated successfully.' });
-        }
-        } else {
-        const { error } = await supabase
-            .from('products')
-            .insert([{ 
-                ...values, 
-                user_id: user.id 
-            }])
+            const { error } = await supabase
+                .from('products')
+                .insert([{ ...values, user_id: user.id }])
 
-        if (error) {
-            toast({ variant: 'destructive', title: 'Error adding product', description: error.message });
-        } else {
-            toast({ title: 'Success', description: 'Product added successfully.' });
-        }
+            if (error) {
+                toast({ variant: 'destructive', title: 'Error adding product', description: error.message });
+            } else {
+                toast({ title: 'Success', description: 'Product added successfully.' });
+            }
         }
         
         setIsFormOpen(false);
         setEditingProduct(null);
-        // Consider a better way to refresh data, e.g. state management or re-fetching in child
+        window.location.reload();
     };
   
   const getInitials = (name: string | null | undefined) => {
@@ -249,13 +254,13 @@ export default function AdminDashboardLayout({
     if (data) {
         toast({ title: 'Product Found', description: `Loaded details for ${data.name}.` });
         setEditingProduct(data);
-        return data;
+        return data as Product;
     }
-    if (error && error.code !== 'PGRST116') {
+    if (error && error.code !== 'PGRST116') { // Ignore 'No rows found' which is expected
         toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch item by barcode.' });
     } else {
-        toast({ title: 'New Barcode', description: 'No existing product found with this barcode. You can add it now.' });
-        setEditingProduct(null);
+        toast({ title: 'New Barcode', description: 'No existing product found. You can add it now.' });
+        setEditingProduct(null); // Clear form for new product
     }
     return null;
   }
@@ -286,7 +291,7 @@ export default function AdminDashboardLayout({
                   <SidebarMenuButton
                     variant="default"
                     size="lg"
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href) && (item.href !== '/admin-dashboard' || pathname === item.href)}
                     tooltip={item.label}
                   >
                     <item.icon />
@@ -295,6 +300,19 @@ export default function AdminDashboardLayout({
                 </Link>
               </SidebarMenuItem>
             ))}
+             <SidebarMenuItem>
+                  <Link href="/admin-dashboard/notifications" passHref>
+                    <SidebarMenuButton
+                      variant="default"
+                      size="lg"
+                      isActive={pathname === "/admin-dashboard/notifications"}
+                      tooltip={"Notifications"}
+                    >
+                      <Bell />
+                       <span className="group-data-[collapsible=icon]:hidden">Notifications</span>
+                    </SidebarMenuButton>
+                  </Link>
+              </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>

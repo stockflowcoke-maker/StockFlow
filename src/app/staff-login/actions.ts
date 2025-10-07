@@ -46,7 +46,7 @@ export async function staffLogin(
     };
   }
 
-  // 2. Fetch the user's profile to verify their role and business ID
+  // 2. Fetch the user's profile to verify their role and get manager_id
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role, status, manager_id")
@@ -54,19 +54,19 @@ export async function staffLogin(
     .single();
 
   if (profileError || !profile) {
-    await supabase.auth.signOut(); // Sign out if profile doesn't exist
+    await supabase.auth.signOut();
     return {
       status: "error",
       message: "Could not find a profile associated with this account.",
     };
   }
 
-  // 3. Perform security checks
+  // 3. Security checks for the staff member
   if (profile.role !== 'staff' || profile.status !== 'active') {
     await supabase.auth.signOut();
     return {
         status: "error",
-        message: "This account is not authorized or is inactive.",
+        message: "This account is not an active staff account.",
     };
   }
 
@@ -75,7 +75,7 @@ export async function staffLogin(
     await supabase.auth.signOut();
     return {
         status: "error",
-        message: "Account is not linked to a business manager.",
+        message: "This staff account is not linked to a business manager.",
     };
   }
   
@@ -89,7 +89,7 @@ export async function staffLogin(
     await supabase.auth.signOut();
     return {
         status: "error",
-        message: "Could not verify business information.",
+        message: "Could not verify the associated business information.",
     };
   }
   
@@ -98,7 +98,7 @@ export async function staffLogin(
      await supabase.auth.signOut();
      return {
         status: "error",
-        message: "Invalid Business ID for this account.",
+        message: "The provided Business ID is incorrect for this account.",
      };
   }
 

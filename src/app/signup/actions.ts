@@ -36,8 +36,7 @@ export async function signup(
 
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
-  // 1. Create user in Supabase Auth.
-  // The database trigger 'handle_new_user' will automatically create the corresponding profile.
+  // The 'handle_new_user' trigger will automatically create the corresponding profile.
   const { data: authData, error: authError } = await supabase.auth.signUp({
     email,
     password,
@@ -64,7 +63,7 @@ export async function signup(
     };
   }
 
-  // 2. Show success message. The trigger handles the profile insertion.
+  // The trigger handles the profile insertion with a 'pending' status.
   return {
     status: "success",
     message: "Your account has been created and is pending approval. You’ll receive an email once approved."

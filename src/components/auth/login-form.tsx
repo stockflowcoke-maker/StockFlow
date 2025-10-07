@@ -22,7 +22,7 @@ function LoginButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" className="w-full" aria-disabled={pending}>
-      {pending ? "Logging in..." : "Login as Admin"}
+      {pending ? "Logging in..." : "Login"}
     </Button>
   );
 }
@@ -59,19 +59,22 @@ function StatusAlert({
         Icon: CheckCircle,
         bgColor: "bg-success/10",
         borderColor: "border-success/20",
-        textColor: "text-success-foreground",
+        textColor: "text-success",
     }
-  }[status];
+  };
+  
+  // @ts-ignore
+  const config = alertConfig[status];
 
-  if (!alertConfig) return null;
+  if (!config) return null;
 
-  const { Icon, bgColor, borderColor, textColor } = alertConfig;
+  const { Icon, bgColor, borderColor, textColor } = config;
 
   return (
     <div
       className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${bgColor} ${borderColor} ${textColor}`}
     >
-      <Icon className="h-5 w-5" />
+      <Icon className="h-5 w-5 flex-shrink-0" />
       <div className="flex-1 space-y-1">
         <p className="font-medium">{message}</p>
       </div>
@@ -83,7 +86,7 @@ export function LoginForm() {
   const [state, formAction] = useFormState(login, null);
 
   return (
-    <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8">
+    <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8 bg-muted/40">
         <Card className="w-full max-w-md shadow-lg">
           <CardHeader className="text-center">
             <div className="mx-auto h-12 w-12 text-primary">
@@ -93,7 +96,7 @@ export function LoginForm() {
               StockFlow
             </CardTitle>
             <CardDescription className="mt-2 text-sm">
-              Smart Inventory Management
+              Smart Inventory Management for Business Owners
             </CardDescription>
           </CardHeader>
 
@@ -108,7 +111,7 @@ export function LoginForm() {
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="Enter your email"
+                  placeholder="admin@mybusiness.com"
                   required
                 />
               </div>
@@ -131,8 +134,8 @@ export function LoginForm() {
             </CardContent>
           </form>
 
-          <CardFooter className="flex flex-col items-center justify-center text-sm space-y-4">
-            <p className="text-muted-foreground">
+          <CardFooter className="flex flex-col items-center justify-center text-sm gap-4">
+             <p className="text-muted-foreground">
               Are you a staff member?{" "}
               <Link href="/staff-login" className="font-semibold text-primary hover:underline">
                 Login Here

@@ -1,9 +1,9 @@
+
 "use server";
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { headers } from 'next/headers'
 
 type State = {
   status: "error" | "success" | "pending_approval" | "rejected";
@@ -20,7 +20,6 @@ export async function login(
   formData: FormData
 ): Promise<State> {
   const supabase = createClient();
-  const origin = headers().get('origin')
 
   const parsed = schema.safeParse(Object.fromEntries(formData));
 
@@ -52,25 +51,26 @@ export async function login(
     .single();
 
   if (profileError || !profile) {
-    await supabase.auth.signOut();
+     await supabase.auth.signOut();
     return {
       status: "error",
-      message: "Account not registered. Please contact support.",
+      message: "Profile not found. Please contact support.",
     };
   }
 
+  // Check user status first
   switch (profile.status) {
     case "pending":
       await supabase.auth.signOut();
       return {
         status: "pending_approval",
-        message: "Your account is pending approval. Please wait for confirmation.",
+        message: "Your account is pending approval from a super admin.",
       };
     case "rejected":
       await supabase.auth.signOut();
       return {
         status: "rejected",
-        message: "Your account was rejected. Please contact support.",
+        message: "Your account registration was rejected. Please contact support.",
       };
     case "active":
       // Status is active, proceed to role check.
@@ -83,16 +83,17 @@ export async function login(
       };
   }
 
-  // Redirect based on role
+  // Redirect based on role if status is 'active'
   if (profile.role === "super_admin") {
     redirect("/super-admin-dashboard");
   } else if (profile.role === "admin") {
     redirect("/admin-dashboard");
   } else {
+    // Staff and other roles should use their specific login page
     await supabase.auth.signOut();
     return {
       status: "error",
-      message: "Invalid user role. Please contact support.",
+      message: "Invalid role for this login page. Staff should use the Staff Login.",
     };
   }
 }
