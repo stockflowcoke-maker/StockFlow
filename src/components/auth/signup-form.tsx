@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { signup } from "@/app/signup/actions";
 import {
   Card,
@@ -15,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
+import { Package, AlertCircle, Loader2 } from "lucide-react";
 
 function SignupButton() {
   const { pending } = useFormStatus();
@@ -41,28 +42,29 @@ function StatusAlert({
       bgColor: "bg-destructive/10",
       borderColor: "border-destructive/20",
       textColor: "text-destructive",
+      isSpinning: false,
     },
     success: {
         Icon: Loader2,
-        bgColor: "bg-success/10",
-        borderColor: "border-success/20",
+        bgColor: "bg-green-500/10",
+        borderColor: "border-green-500/20",
         textColor: "text-slate-800",
+        isSpinning: true,
     }
   }[status];
 
   if (!alertConfig) return null;
 
-  const { Icon, bgColor, borderColor, textColor } = alertConfig;
-  const isSuccess = status === 'success';
-
+  const { Icon, bgColor, borderColor, textColor, isSpinning } = alertConfig;
+  
   return (
     <div
       className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${bgColor} ${borderColor} ${textColor}`}
     >
-      <Icon className={`h-5 w-5 mt-0.5 flex-shrink-0 ${isSuccess ? 'animate-spin' : ''}`} />
+      <Icon className={`h-5 w-5 mt-0.5 flex-shrink-0 ${isSpinning ? 'animate-spin' : ''}`} />
       <div className="flex-1 space-y-2">
         <p className="font-bold">{message}</p>
-        {isSuccess && (
+        {status === 'success' && (
              <div className="text-sm space-y-1">
                 <p>
                     Redirecting you to your dashboard now...
@@ -75,7 +77,7 @@ function StatusAlert({
 }
 
 export function SignupForm() {
-  const [state, formAction] = useFormState(signup, null);
+  const [state, formAction] = useActionState(signup, null);
 
   return (
     <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8">
@@ -125,7 +127,7 @@ export function SignupForm() {
                     id="phoneNumber"
                     name="phoneNumber"
                     type="tel"
-                    placeholder="Enter your phone number"
+                    placeholder="+254708889016"
                     required
                     />
                 </div>

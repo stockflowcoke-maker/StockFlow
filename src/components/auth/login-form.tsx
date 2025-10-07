@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { login } from "@/app/login/actions";
 import {
   Card,
@@ -31,7 +32,7 @@ function StatusAlert({
   status,
   message,
 }: {
-  status: "error" | "success" | "pending_approval" | "rejected" | null;
+  status: "error" | "success" | "rejected" | null;
   message: string | null;
 }) {
   if (!status || !message) return null;
@@ -48,12 +49,6 @@ function StatusAlert({
       bgColor: "bg-destructive/10",
       borderColor: "border-destructive/20",
       textColor: "text-destructive",
-    },
-    pending_approval: {
-      Icon: AlertTriangle,
-      bgColor: "bg-warning/10",
-      borderColor: "border-warning/20",
-      textColor: "text-warning-foreground",
     },
     success: {
         Icon: CheckCircle,
@@ -83,7 +78,7 @@ function StatusAlert({
 }
 
 export function LoginForm() {
-  const [state, formAction] = useFormState(login, null);
+  const [state, formAction] = useActionState(login, null);
 
   return (
     <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8 bg-muted/40">

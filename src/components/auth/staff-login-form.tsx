@@ -1,6 +1,8 @@
+
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { staffLogin } from "@/app/staff-login/actions";
 import {
   Card,
@@ -48,7 +50,7 @@ function StatusAlert({
 }
 
 export function StaffLoginForm() {
-  const [state, formAction] = useFormState(staffLogin, null);
+  const [state, formAction] = useActionState(staffLogin, null);
 
   return (
     <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8">
