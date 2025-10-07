@@ -149,15 +149,6 @@ export function LoginForm() {
                 Register Your Business
               </Link>
             </p>
-
-            <div className="text-center text-xs text-muted-foreground pt-4">
-              <Link href="/super-admin-dashboard" className="hover:underline">
-                Super Admin Access
-              </Link>
-               <p className="pt-2">
-                Powered by Supabase + StockFlow AI
-               </p>
-            </div>
           </CardFooter>
         </Card>
     </div>

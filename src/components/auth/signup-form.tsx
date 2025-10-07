@@ -67,7 +67,7 @@ function StatusAlert({
         {status === 'success' && (
              <div className="text-sm space-y-1">
                 <p>
-                    Redirecting you to your dashboard now...
+                    Account created! Redirecting you to login...
                 </p>
              </div>
         )}
@@ -90,7 +90,7 @@ export function SignupForm() {
               Create Your StockFlow Account
             </CardTitle>
             <CardDescription className="mt-2 text-sm">
-              Instant access, no waiting.
+              Get instant access to your dashboard.
             </CardDescription>
           </CardHeader>
 

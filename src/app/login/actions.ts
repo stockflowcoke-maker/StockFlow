@@ -44,6 +44,8 @@ export async function login(
     };
   }
 
+  // The database trigger should have already auto-confirmed the email.
+  // The RLS policy should allow the user to read their own profile.
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("status, role")

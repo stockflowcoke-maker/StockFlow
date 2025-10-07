@@ -37,9 +37,9 @@ export async function signup(
 
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
-  // The 'handle_new_user' trigger will automatically create the corresponding profile.
-  // We've already configured the trigger to auto-confirm the user email.
-  const { data: authData, error: authError } = await supabase.auth.signUp({
+  // The database trigger 'handle_new_user' will now take care of creating the profile,
+  // setting the role to 'admin', the status to 'active', and confirming the email.
+  const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -47,36 +47,19 @@ export async function signup(
             full_name: fullName,
             business_name: businessName,
             phone_number: phoneNumber,
-            role: 'admin',
         }
     }
   });
 
 
-  if (authError) {
+  if (error) {
     return {
       status: "error",
-      message: authError.message,
-    };
-  }
-
-  if (!authData.user) {
-    return {
-      status: "error",
-      message: "An unexpected error occurred. Could not create user.",
+      message: error.message,
     };
   }
   
-  // If signup is successful, immediately log the user in and redirect.
-  const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
-
-  if (loginError) {
-      return {
-          status: "error",
-          message: `Account created, but auto-login failed: ${loginError.message}`,
-      };
-  }
-  
-  redirect('/admin-dashboard');
-
+  // On successful signup, redirect to the main login page.
+  // The user can now log in immediately.
+  redirect('/login');
 }
