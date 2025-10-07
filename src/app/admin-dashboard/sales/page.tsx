@@ -17,19 +17,26 @@ export default function SalesPage() {
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
   const { toast } = useToast();
+  const [user, setUser] = useState<any>(null);
 
-  const fetchProducts = useCallback(async () => {
+  const fetchProducts = useCallback(async (userId: string) => {
     setLoading(true);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-        toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in.' });
+    
+    // First, find the manager ID if the current user is a staff member
+    const { data: profile } = await supabase.from('profiles').select('manager_id, role').eq('id', userId).single();
+    
+    const managerId = profile?.role === 'staff' ? profile.manager_id : userId;
+
+    if (!managerId) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not determine the business owner.' });
         setLoading(false);
         return;
     }
+
     const { data, error } = await supabase
       .from('products')
       .select('*')
-      .eq('user_id', user.id);
+      .eq('user_id', managerId);
 
     if (error) {
       toast({ variant: 'destructive', title: 'Error fetching products', description: error.message });
@@ -40,8 +47,18 @@ export default function SalesPage() {
   }, [supabase, toast]);
 
   useEffect(() => {
-    fetchProducts();
-  }, [fetchProducts]);
+    const getUserAndFetchProducts = async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+            setUser(user);
+            fetchProducts(user.id);
+        } else {
+            toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in.' });
+            setLoading(false);
+        }
+    }
+    getUserAndFetchProducts();
+  }, [supabase, toast, fetchProducts]);
 
   const addToCart = (product: Product) => {
     setCart((prevCart) => {
@@ -87,7 +104,6 @@ export default function SalesPage() {
   };
   
   const handleCheckout = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
         toast({ variant: 'destructive', title: 'Not Authenticated', description: 'You must be logged in to perform a checkout.' });
         return;
@@ -98,7 +114,7 @@ export default function SalesPage() {
     const { data: saleData, error: saleError } = await supabase
         .from('sales')
         .insert({
-            user_id: user.id,
+            user_id: user.id, // The sale is recorded against the staff member who made it
             total_amount: totalAmount,
         })
         .select()
@@ -142,7 +158,7 @@ export default function SalesPage() {
 
     toast({ title: 'Checkout Successful', description: 'Sale has been recorded and inventory updated.' });
     setCart([]);
-    fetchProducts(); // Refresh products to show updated stock
+    if(user) fetchProducts(user.id); // Refresh products to show updated stock
 };
 
 

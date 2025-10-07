@@ -40,16 +40,16 @@ export default function StaffDashboardPage() {
                     <CardTitle>Point of Sale</CardTitle>
                     <CardDescription>Start a new sale transaction for a customer.</CardDescription>
                 </CardHeader>
-                <CardContent className="flex-grow">
-                    <ShoppingCart className="h-16 w-16 text-primary mx-auto" />
+                <CardContent className="flex-grow flex items-center justify-center">
+                    <ShoppingCart className="h-16 w-16 text-primary" />
                 </CardContent>
-                <CardContent>
+                <CardFooter>
                      <Button asChild className="w-full">
-                        <Link href="/staff-dashboard/sales">
+                        <Link href="/admin-dashboard/sales">
                             Go to Sales
                         </Link>
                     </Button>
-                </CardContent>
+                </CardFooter>
            </Card>
         </div>
       </div>
