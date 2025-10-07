@@ -1,4 +1,3 @@
-
 "use server";
 
 import { z } from "zod";
@@ -15,14 +14,9 @@ const schema = z.object({
   password: z.string().min(1, { message: "Password is required." }),
 });
 
-export async function login(
-  prevState: State,
-  formData: FormData
-): Promise<State> {
-  const supabase = createClient();
-
+export async function login(prevState: State, formData: FormData): Promise<State> {
+  // Step 1: Validate inputs
   const parsed = schema.safeParse(Object.fromEntries(formData));
-
   if (!parsed.success) {
     return {
       status: "error",
@@ -31,55 +25,60 @@ export async function login(
   }
 
   const { email, password } = parsed.data;
+  const supabase = createClient();
 
-  // Step 1: Sign in the user.
+  // Step 2: Sign in the user
   const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
 
   if (authError || !authData.user) {
-    return {
-      status: "error",
-      message: "Invalid credentials. Please try again.",
-    };
+    return { status: "error", message: "Invalid credentials. Please try again." };
   }
-  
-  // The robust profile check is now handled by the individual dashboard layouts.
-  // We just need to get the role for redirection.
-  const { data: profile } = await supabase
+
+  // Step 3: Create an authenticated Supabase client using the user's access token
+  const supabaseWithAuth = createClient(authData.session?.access_token);
+
+  // Step 4: Query the profile securely under RLS
+  const { data: profile, error: profileError } = await supabaseWithAuth
     .from("profiles")
-    .select("role")
+    .select("role, status")
     .eq("id", authData.user.id)
     .single();
 
-  if (!profile) {
-      await supabase.auth.sign();
-      return {
-        status: "error",
-        message: "Your profile could not be found. Please contact support.",
-      };
+  if (profileError || !profile) {
+    console.error("Profile fetch error:", profileError);
+    return {
+      status: "error",
+      message: "Your profile could not be found. Please contact support.",
+    };
+  }
+  
+  if (profile.status !== 'active') {
+    await supabase.auth.signOut();
+    const message = profile.status === 'pending'
+      ? "Your account is pending approval. Please wait for an administrator to review it."
+      : "Your account has been suspended. Please contact support.";
+    return { status: "rejected", message };
   }
 
-  // Step 2: Redirect based on role.
-  switch (profile?.role) {
+  // Step 5: Redirect based on role
+  switch (profile.role) {
     case "super_admin":
       redirect("/super-admin-dashboard");
+      break;
     case "admin":
       redirect("/admin-dashboard");
+      break;
     case "staff":
     case "cashier":
     case "stock_manager":
-       await supabase.auth.signOut();
-       return {
-        status: "error",
-        message: "Staff members must use the Staff Login page.",
-      };
+      await supabase.auth.signOut();
+      return { status: "error", message: "Staff must use the Staff Login page." };
+      break; // break is good practice, though redirect exits.
     default:
       await supabase.auth.signOut();
-      return {
-        status: "error",
-        message: "Your user role could not be determined. Please try again.",
-      };
+      return { status: "error", message: "User role could not be determined." };
   }
 }

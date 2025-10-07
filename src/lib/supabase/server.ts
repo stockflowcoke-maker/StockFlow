@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
-export function createClient() {
+export function createClient(accessToken?: string) {
   const cookieStore = cookies()
 
   return createServerClient(
@@ -30,6 +30,9 @@ export function createClient() {
             // user sessions.
           }
         },
+      },
+      global: {
+        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       },
     }
   )
