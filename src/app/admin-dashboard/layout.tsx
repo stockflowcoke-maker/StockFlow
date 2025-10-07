@@ -179,7 +179,7 @@ export default function AdminDashboardLayout({
             .single();
 
         if (error || !profileData) {
-            toast({ variant: 'destructive', title: 'Error fetching profile', description: error?.message });
+            toast({ variant: 'destructive', title: 'Profile Error', description: "Could not fetch your profile. Please log in again." });
             supabase.auth.signOut();
             router.push('/login');
             return;

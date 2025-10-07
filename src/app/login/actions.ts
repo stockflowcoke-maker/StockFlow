@@ -44,46 +44,26 @@ export async function login(
       message: "Invalid credentials. Please try again.",
     };
   }
+  
+  // NOTE: The profile check is now removed from here. It will be handled
+  // by the individual dashboard layouts. This prevents the "profile not found"
+  // race condition error during login. The user's role will determine
+  // which dashboard they are sent to.
 
-  // Step 2: Fetch the user's profile to determine their role and status.
-  // This is the step that was failing. The new RLS policy will allow this call.
-  const { data: profile, error: profileError } = await supabase
+  // Re-fetch profile just to get the role for redirection.
+  // The layout will do a more robust check.
+  const { data: profile } = await supabase
     .from("profiles")
-    .select("status, role")
+    .select("role")
     .eq("id", authData.user.id)
     .single();
-    
-  if (profileError || !profile) {
-    await supabase.auth.signOut();
-    return {
-      status: "error",
-      message: "Your profile could not be found. Please contact support.",
-    };
-  }
 
-  // Step 3: Check user status.
-  if (profile.status === "rejected") {
-    await supabase.auth.signOut();
-    return {
-      status: "rejected",
-      message: "Your account has been suspended. Please contact support.",
-    };
-  }
-  
-  if (profile.status !== "active") {
-    await supabase.auth.signOut();
-    return {
-      status: "error",
-      message: "Your account is not yet active. Please contact support.",
-    };
-  }
-
-  // Step 4: Redirect based on role.
-  switch (profile.role) {
+  // Step 2: Redirect based on role.
+  switch (profile?.role) {
     case "super_admin":
-      redirect("/super-admin-dashboard");
+      return redirect("/super-admin-dashboard");
     case "admin":
-      redirect("/admin-dashboard");
+      return redirect("/admin-dashboard");
     case "staff":
     case "cashier":
     case "stock_manager":
@@ -93,10 +73,12 @@ export async function login(
         message: "Staff members must use the Staff Login page.",
       };
     default:
+      // This will handle the case where the profile might not be found immediately.
+      // The user will see this message and can try logging in again after a moment.
       await supabase.auth.signOut();
       return {
         status: "error",
-        message: "Your account role is not recognized. Please contact support.",
+        message: "Your user role could not be determined. Please try again.",
       };
   }
 }
