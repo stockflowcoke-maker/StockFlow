@@ -11,7 +11,7 @@ import {
   Settings,
   Bell,
   Search,
-  Plus,
+  PlusCircle,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -23,7 +23,6 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
-  SidebarInset,
   useSidebar,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
@@ -41,6 +40,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { createClient } from '@/lib/supabase/client';
 import { AiChat } from '@/components/ai/ai-chat';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 const menuItems = [
   { href: '/admin-dashboard', label: 'Dashboard', icon: Home },
@@ -100,20 +100,14 @@ function UserNav() {
   );
 }
 
-function Header() {
+function Header({ onAddNew }: { onAddNew: () => void; }) {
     const { isMobile } = useSidebar();
-    
-    // This is a placeholder for the actual add new logic
-    const handleAddNew = () => {
-        // This should probably trigger a global state or a context to open the form
-        console.log("Add new product triggered from header");
-    };
 
     return (
-        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-primary px-4 md:px-6">
-            <div className="flex-1 text-primary-foreground">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-primary px-4 md:px-6">
+            <div className="flex items-center gap-2">
                 {isMobile && <SidebarTrigger className="text-primary-foreground hover:bg-primary/20 hover:text-primary-foreground" />}
-                <div className="hidden md:flex items-center gap-2 text-lg font-semibold">
+                <div className="hidden md:flex items-center gap-2 text-lg font-semibold text-primary-foreground">
                     <span>{`Inventory > Ready to Ship`}</span>
                 </div>
             </div>
@@ -123,12 +117,12 @@ function Header() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input 
                         type="search" 
-                        placeholder="Search..." 
+                        placeholder="Search products..." 
                         className="pl-10 bg-background/80 text-foreground"
                     />
                  </div>
-                 <Button onClick={handleAddNew}>
-                    <Plus className="mr-2 h-4 w-4" /> New
+                 <Button onClick={onAddNew} variant="secondary" className="bg-blue-500 hover:bg-blue-600">
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add New
                  </Button>
                  <UserNav />
             </div>
@@ -142,13 +136,51 @@ export default function AdminDashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { toast } = useToast();
+  const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const [profile, setProfile] = React.useState<{business_name: string | null; image_url: string | null} | null>(null);
+  const supabase = createClient();
+
+  React.useEffect(() => {
+    const fetchProfile = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if(user) {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('business_name, image_url')
+          .eq('id', user.id)
+          .single();
+        
+        if (error) {
+          toast({ variant: 'destructive', title: 'Error fetching profile', description: error.message });
+        } else {
+          setProfile(data);
+        }
+      }
+    }
+    fetchProfile();
+  }, [supabase, toast]);
+  
+  const getInitials = (name: string | null | undefined) => {
+    return name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'B';
+  };
 
   return (
     <SidebarProvider>
       <Sidebar variant="sidebar" collapsible="icon">
         <SidebarHeader>
           <Link href="/admin-dashboard" className="flex items-center gap-2 p-2">
-            <Package className="h-8 w-8 text-primary" />
+            <Avatar className="h-10 w-10">
+                <AvatarImage src={profile?.image_url || undefined} alt="Business Logo" />
+                <AvatarFallback className="bg-primary text-primary-foreground font-bold">
+                  {getInitials(profile?.business_name)}
+                </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col group-data-[collapsible=icon]:hidden">
+                <span className="text-lg font-bold font-headline text-sidebar-foreground">
+                    {profile?.business_name || 'My Business'}
+                </span>
+            </div>
           </Link>
         </SidebarHeader>
         <SidebarContent>
@@ -189,7 +221,7 @@ export default function AdminDashboardLayout({
         </SidebarFooter>
       </Sidebar>
       <div className="flex-1 flex flex-col">
-        <Header />
+        <Header onAddNew={() => setIsFormOpen(true)} />
         <main className="flex-1 p-4 sm:px-6 sm:py-4 bg-muted/40">{children}</main>
         <AiChat />
       </div>
