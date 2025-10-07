@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Package, AlertCircle } from "lucide-react";
+import { Separator } from "../ui/separator";
 
 function LoginButton() {
   const { pending } = useFormStatus();
@@ -116,6 +117,18 @@ export function StaffLoginForm() {
                 Admin Login
               </Link>
             </p>
+             <div className="w-full flex flex-col items-center gap-4">
+                <div className="relative w-full flex items-center">
+                    <Separator className="flex-1" />
+                    <span className="px-2 text-xs text-muted-foreground">Or continue as</span>
+                    <Separator className="flex-1" />
+                </div>
+                <div className="w-full flex gap-4">
+                    <Button asChild variant="outline" className="w-full">
+                        <Link href="/staff-dashboard">Staff (No Auth)</Link>
+                    </Button>
+                </div>
+            </div>
           </CardFooter>
         </Card>
     </div>
