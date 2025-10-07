@@ -34,13 +34,15 @@ export async function login(_: any, formData: FormData): Promise<State> {
     return { status: "error", message: "Invalid credentials" };
   }
   
-  // Create the admin client here, inside the function, to ensure env vars are loaded.
+  // Use a Supabase Admin Client to bypass any RLS issues and reliably fetch the profile.
+  // This is the robust way to handle this server-side check.
   const adminClient = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } }
   );
 
-  // Fetch profile with Admin Client to bypass RLS for role checking
+  // Fetch profile with Admin Client to ensure it is found.
   const { data: profile, error: profileError } = await adminClient
     .from("profiles")
     .select("role, status")
@@ -48,7 +50,7 @@ export async function login(_: any, formData: FormData): Promise<State> {
     .single();
 
   if (profileError || !profile) {
-     await supabase.auth.signOut();
+    await supabase.auth.signOut();
     return { status: "error", message: "Profile not found. Please contact support." };
   }
 
@@ -57,6 +59,7 @@ export async function login(_: any, formData: FormData): Promise<State> {
     return { status: "rejected", message: `Your account is currently ${profile.status}. Please contact support.` };
   }
 
+  // Redirect based on the fetched role
   switch (profile.role) {
     case "super_admin":
       redirect("/super-admin-dashboard");
