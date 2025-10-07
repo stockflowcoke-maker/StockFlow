@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
 type State = {
-  status: "error" | "success" | "pending_approval" | "rejected";
+  status: "error" | "success" | "rejected";
   message: string;
 } | null;
 
@@ -61,16 +61,10 @@ export async function login(
   // Check user status first
   if (profile.status !== "active") {
     await supabase.auth.signOut();
-    if (profile.status === "pending") {
-      return {
-        status: "pending_approval",
-        message: "Your account is pending approval from a super admin.",
-      };
-    }
     if (profile.status === "rejected") {
       return {
         status: "rejected",
-        message: "Your account registration was rejected. Please contact support.",
+        message: "Your account has been suspended. Please contact support.",
       };
     }
     return {

@@ -66,6 +66,6 @@ export async function signup(
   // The trigger handles the profile insertion with a 'pending' status.
   return {
     status: "success",
-    message: "Your account has been created and is pending approval. You’ll receive an email once approved."
+    message: "Your account has been created successfully! You can now log in."
   }
 }

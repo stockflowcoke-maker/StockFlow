@@ -38,6 +38,19 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { updateClientStatus } from "./actions";
 import { useToast } from "@/hooks/use-toast";
+import { MoreHorizontal } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 
 type Profile = {
   id: string;
@@ -54,7 +67,7 @@ const StatusBadge = ({ status }: { status: Profile["status"] }) => {
   const statusConfig = {
     active: { variant: "success", label: "Active" },
     pending: { variant: "warning", label: "Pending" },
-    rejected: { variant: "destructive", label: "Rejected" },
+    rejected: { variant: "destructive", label: "Suspended" },
   } as const;
 
   const config = status ? statusConfig[status] : null;
@@ -79,24 +92,56 @@ const ActionsCell = ({ row }: { row: any }) => {
       });
     };
   
-    if (profile.status === "pending") {
-      return (
-        <div className="space-x-2">
-          <Button size="sm" onClick={() => handleUpdateStatus("active")}>
-            Approve
-          </Button>
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => handleUpdateStatus("rejected")}
-          >
-            Reject
-          </Button>
-        </div>
-      );
+    const currentStatus = profile.status;
+    const isSuperAdmin = profile.role === 'super_admin';
+
+    if (isSuperAdmin) {
+      return null;
     }
   
-    return null;
+    return (
+      <AlertDialog>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {currentStatus === 'active' && (
+                 <AlertDialogTrigger asChild>
+                    <Button variant="ghost" className="w-full justify-start text-destructive hover:text-destructive px-2 py-1.5 h-auto font-normal">
+                      Suspend Account
+                    </Button>
+                 </AlertDialogTrigger>
+              )}
+               {currentStatus === 'rejected' && (
+                  <Button variant="ghost" className="w-full justify-start px-2 py-1.5 h-auto font-normal" onClick={() => handleUpdateStatus('active')}>
+                    Reactivate Account
+                  </Button>
+               )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+           <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will suspend the client's account and prevent them from accessing the application.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive hover:bg-destructive/90"
+                  onClick={() => handleUpdateStatus("rejected")}
+                >
+                  Yes, Suspend Account
+                </AlertDialogAction>
+              </AlertDialogFooter>
+          </AlertDialogContent>
+      </AlertDialog>
+    );
   };
 
 export const columns: ColumnDef<Profile>[] = [

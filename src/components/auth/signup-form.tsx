@@ -21,7 +21,7 @@ function SignupButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" className="w-full" aria-disabled={pending}>
-      {pending ? "Creating Account..." : "Sign Up"}
+      {pending ? "Creating Account..." : "Create Account"}
     </Button>
   );
 }
@@ -58,18 +58,17 @@ function StatusAlert({
     <div
       className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${bgColor} ${borderColor} ${textColor}`}
     >
-      <Icon className="h-5 w-5 mt-0.5" />
+      <Icon className="h-5 w-5 mt-0.5 flex-shrink-0" />
       <div className="flex-1 space-y-2">
-        <p className="font-medium">{message}</p>
+        <p className="font-bold">{message}</p>
         {status === 'success' && (
              <div className="text-sm space-y-1">
                 <p>
-                    To expedite the approval process, please call or text:
-                    <strong className="font-semibold"> +254708889016</strong>.
+                    You can now proceed to the login page to access your dashboard.
                 </p>
-                <p>
-                    Once approved, you can <Link href="/login" className="font-semibold text-primary hover:underline">return to the login page</Link>.
-                </p>
+                <Button asChild className="mt-2">
+                  <Link href="/login">Go to Login</Link>
+                </Button>
              </div>
         )}
       </div>
@@ -92,7 +91,7 @@ export function SignupForm() {
               Create Your StockFlow Account
             </CardTitle>
             <CardDescription className="mt-2 text-sm">
-              Smart Inventory Management
+              Instant access, no waiting.
             </CardDescription>
           </CardHeader>
 
