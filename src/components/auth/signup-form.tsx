@@ -1,7 +1,8 @@
 
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useEffect } from "react";
+import { useFormState, useFormStatus } from "react-dom";
 import { signup } from "@/app/signup/actions";
 import {
   Card,
@@ -18,6 +19,20 @@ import Link from "next/link";
 import { Package, AlertCircle, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+function SubmitButton() {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" className="w-full" aria-disabled={pending}>
+            {pending ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Creating Account...
+                </>
+            ) : "Create Account & Go to Dashboard"}
+        </Button>
+    )
+}
+
 function StatusAlert({ message }: { message: string | null; }) {
   if (!message) return null;
 
@@ -33,19 +48,16 @@ function StatusAlert({ message }: { message: string | null; }) {
 
 
 export function SignupForm() {
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  const [state, formAction] = useFormState(signup, null);
 
-  const handleSubmit = (formData: FormData) => {
-    setError(null);
-    startTransition(async () => {
-      const result = await signup(null, formData);
-      if (result?.status === 'error') {
-        setError(result.message);
-      }
-    });
-  };
+  useEffect(() => {
+    if (state?.status === 'success') {
+      // The server action was successful, now the client handles the redirect.
+      // This avoids the "unexpected response" error.
+      router.push('/admin-dashboard');
+    }
+  }, [state, router]);
 
   return (
     <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8">
@@ -62,9 +74,9 @@ export function SignupForm() {
             </CardDescription>
           </CardHeader>
 
-          <form action={handleSubmit}>
+          <form action={formAction}>
             <CardContent className="space-y-6">
-              {error && <StatusAlert message={error} />}
+              {state?.status === 'error' && <StatusAlert message={state.message} />}
 
                 <div className="space-y-2">
                     <Label htmlFor="fullName">Full Name</Label>
@@ -124,14 +136,7 @@ export function SignupForm() {
                 </div>
 
               <div>
-                <Button type="submit" className="w-full" aria-disabled={isPending}>
-                    {isPending ? (
-                        <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Creating Account...
-                        </>
-                    ) : "Create Account & Go to Dashboard"}
-                </Button>
+                <SubmitButton />
               </div>
             </CardContent>
           </form>

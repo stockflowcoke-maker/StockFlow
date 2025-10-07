@@ -3,12 +3,13 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
 
+// This is the new return type for our action.
+// It returns a clear success or error state without trying to redirect.
 type State = {
   status: "success" | "error";
   message: string;
-} | null;
+};
 
 const schema = z.object({
   fullName: z.string().min(1, { message: "Full name is required." }),
@@ -21,7 +22,7 @@ const schema = z.object({
 });
 
 export async function signup(
-  prevState: State,
+  prevState: State | null,
   formData: FormData
 ): Promise<State> {
   const supabase = createClient();
@@ -37,7 +38,8 @@ export async function signup(
 
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
-  // The database trigger 'handle_new_user' will create the profile and confirm the email.
+  // The database trigger 'handle_new_user' will create the profile.
+  // We pass the additional data via the options.
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -64,6 +66,10 @@ export async function signup(
     };
   }
 
-  // On successful signup, redirect to the dashboard.
-  redirect("/admin-dashboard");
+  // On successful signup, return a success status.
+  // The client-side form will handle the redirect. This prevents the crash.
+  return {
+    status: "success",
+    message: "Account created successfully! Redirecting...",
+  };
 }

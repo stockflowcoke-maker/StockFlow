@@ -1,3 +1,4 @@
+
 "use server";
 
 import { z } from "zod";
@@ -49,34 +50,30 @@ export async function login(prevState: State, formData: FormData): Promise<State
 
   if (profileError || !profile) {
     console.error("Profile fetch error:", profileError);
+    // Even if login is successful, if the profile doesn't exist, we can't proceed.
+    await supabase.auth.signOut();
     return {
       status: "error",
-      message: "Your profile could not be found. Please contact support.",
+      message: "Your user profile could not be found. Please contact support.",
     };
   }
   
   if (profile.status !== 'active') {
-    await supabase.auth.signOut();
-    const message = profile.status === 'pending'
-      ? "Your account is pending approval. Please wait for an administrator to review it."
-      : "Your account has been suspended. Please contact support.";
-    return { status: "rejected", message };
+      await supabase.auth.signOut();
+      return { status: "rejected", message: "Your account is not active. Please contact support." };
   }
 
   // Step 5: Redirect based on role
   switch (profile.role) {
     case "super_admin":
       redirect("/super-admin-dashboard");
-      break;
     case "admin":
       redirect("/admin-dashboard");
-      break;
     case "staff":
     case "cashier":
     case "stock_manager":
       await supabase.auth.signOut();
       return { status: "error", message: "Staff must use the Staff Login page." };
-      break; // break is good practice, though redirect exits.
     default:
       await supabase.auth.signOut();
       return { status: "error", message: "User role could not be determined." };
