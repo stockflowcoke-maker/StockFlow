@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Package, AlertCircle, CheckCircle } from "lucide-react";
+import React from "react";
 
 function SignupButton() {
   const { pending } = useFormStatus();
@@ -62,6 +63,11 @@ function StatusAlert({
       <Icon className={`h-5 w-5 mt-0.5 flex-shrink-0`} />
       <div className="flex-1 space-y-2">
         <p className="font-bold">{message}</p>
+         {status === 'success' && (
+            <Button asChild variant="link" className="p-0 h-auto font-bold">
+                <Link href="/login">Click here to Login</Link>
+            </Button>
+        )}
       </div>
     </div>
   );

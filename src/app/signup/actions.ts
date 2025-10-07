@@ -3,6 +3,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 
 type State = {
   status: "success" | "error";
@@ -50,18 +51,17 @@ export async function signup(
     }
   });
 
-
   if (error) {
     return {
       status: "error",
       message: error.message,
     };
   }
-  
+
   // On successful signup, return a success message.
   // The user will be prompted to log in on the client side.
   return {
       status: "success",
       message: "Account created! You may now log in.",
-  }
+  };
 }
