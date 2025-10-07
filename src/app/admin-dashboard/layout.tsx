@@ -92,6 +92,17 @@ function UserNav() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <Link href="/admin-dashboard/settings">
+            <DropdownMenuItem>
+                Profile
+            </DropdownMenuItem>
+        </Link>
+        <Link href="/admin-dashboard/settings">
+            <DropdownMenuItem>
+                Settings
+            </DropdownMenuItem>
+        </Link>
+        <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut}>
           Log out
         </DropdownMenuItem>
@@ -102,13 +113,21 @@ function UserNav() {
 
 function Header({ onAddNew }: { onAddNew: () => void; }) {
     const { isMobile } = useSidebar();
+    const pathname = usePathname();
+
+    const getPageTitle = () => {
+        const path = pathname.split('/').pop()?.replace('-', ' ');
+        // capitalize
+        return path ? path.charAt(0).toUpperCase() + path.slice(1) : 'Dashboard';
+    }
+
 
     return (
         <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-primary px-4 md:px-6">
             <div className="flex items-center gap-2">
                 {isMobile && <SidebarTrigger className="text-primary-foreground hover:bg-primary/20 hover:text-primary-foreground" />}
                 <div className="hidden md:flex items-center gap-2 text-lg font-semibold text-primary-foreground">
-                    <span>{`Inventory > Ready to Ship`}</span>
+                    <span>{`Home / ${getPageTitle()}`}</span>
                 </div>
             </div>
             
@@ -205,7 +224,7 @@ export default function AdminDashboardLayout({
         <SidebarFooter>
            <SidebarMenu>
                 <SidebarMenuItem>
-                    <Link href="/admin-dashboard/settings" passHref>
+                    <Link href="/admin-dashboard/settings">
                         <SidebarMenuButton
                              variant="default"
                              size="lg"
