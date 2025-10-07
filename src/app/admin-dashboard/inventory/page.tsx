@@ -6,8 +6,6 @@ import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { InventoryTable, Product } from '@/components/inventory/inventory-table';
 import { InventoryForm } from '@/components/inventory/inventory-form';
-import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 export default function InventoryPage() {

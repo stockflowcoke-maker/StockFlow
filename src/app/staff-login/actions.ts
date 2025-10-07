@@ -1,3 +1,4 @@
+
 "use server";
 
 import { z } from "zod";
@@ -48,7 +49,7 @@ export async function staffLogin(
   // 2. Fetch the user's profile to verify their role and business ID
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("role, status, business_id, manager_id")
+    .select("role, status, manager_id")
     .eq("id", authData.user.id)
     .single();
 

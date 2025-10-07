@@ -45,9 +45,22 @@ export default function AdminDashboardPage() {
             const { data: { user } } = await supabase.auth.getUser();
 
             if (user) {
+                // Fetch the current user's profile to see if they are staff
+                const { data: profile } = await supabase.from('profiles').select('manager_id, role').eq('id', user.id).single();
+
+                // Determine the correct ID to filter products by (admin's own ID or their manager's ID)
+                const managerId = profile?.role === 'staff' ? profile.manager_id : user.id;
+
+                if (!managerId) {
+                    console.error("Could not determine the business owner.");
+                    setLoading(false);
+                    return;
+                }
+
                 const { data: products, error: productsError } = await supabase
                     .from('products')
-                    .select('selling_price, current_stock');
+                    .select('selling_price, current_stock')
+                    .eq('user_id', managerId);
 
                 if (productsError) {
                     console.error("Error fetching products:", productsError);

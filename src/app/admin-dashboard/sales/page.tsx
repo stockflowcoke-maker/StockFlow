@@ -108,14 +108,6 @@ export default function SalesPage() {
         return;
     }
 
-    const { data: profile } = await supabase.from('profiles').select('manager_id, role').eq('id', user.id).single();
-    const managerId = profile?.role === 'staff' ? profile.manager_id : user.id;
-
-     if (!managerId) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not determine the business owner for stock update.' });
-        return;
-    }
-
     // 1. Create a single sale entry
     const totalAmount = cart.reduce((acc, item) => acc + item.selling_price * item.quantity, 0);
     const { data: saleData, error: saleError } = await supabase
@@ -143,19 +135,21 @@ export default function SalesPage() {
     const { error: saleItemsError } = await supabase.from('sale_items').insert(saleItems);
 
     if (saleItemsError) {
-        toast({ variant: 'destructive', title: 'Checkout Error', description: saleItemsError.message });
+        // Attempt to roll back the sale record if items fail
+        await supabase.from('sales').delete().eq('id', saleData.id);
+        toast({ variant: 'destructive', title: 'Checkout Error', description: `Could not record sale items: ${saleItemsError.message}` });
         return;
     }
 
-    // 3. Update stock for each product
+    // 3. Update stock for each product using the RPC function
     for (const item of cart) {
         const { error: stockUpdateError } = await supabase.rpc('update_stock', {
-            product_id: item.id,
-            quantity_sold: item.quantity
+            p_product_id: item.id,
+            p_quantity_sold: item.quantity
         });
 
         if (stockUpdateError) {
-            toast({ variant: 'warning', title: 'Stock Update Warning', description: `Could not update stock for ${item.name}. Please check manually.` });
+            toast({ variant: 'warning', title: 'Stock Update Warning', description: `Could not update stock for ${item.name}. Please check manually. Reason: ${stockUpdateError.message}` });
         }
     }
 
@@ -193,4 +187,3 @@ export default function SalesPage() {
     </div>
   );
 }
-

@@ -5,12 +5,10 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { InventoryTable, Product } from '@/components/inventory/inventory-table';
-import { InventoryForm } from '@/components/inventory/inventory-form';
 import { usePathname } from 'next/navigation';
 
 export default function InventoryPage() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
   const { toast } = useToast();
@@ -26,9 +24,10 @@ export default function InventoryPage() {
       setLoading(false);
       return;
     }
-    setUser(user);
 
     const { data: profile } = await supabase.from('profiles').select('manager_id, role').eq('id', user.id).single();
+    
+    // Staff see their manager's products, Admins see their own.
     const managerId = profile?.role === 'staff' ? profile.manager_id : user.id;
 
      if (!managerId) {
@@ -60,10 +59,10 @@ export default function InventoryPage() {
     <div className="flex flex-col gap-4">
       <InventoryTable
         data={products}
-        onEdit={() => {}}
-        onDelete={() => {}}
+        onEdit={() => {}} // Staff cannot edit
+        onDelete={() => {}} // Staff cannot delete
         loading={loading}
-        onAddNew={() => {}}
+        onAddNew={() => {}} // Staff cannot add new
         isStaff={isStaffDashboard}
       />
     </div>
