@@ -59,41 +59,45 @@ export async function login(
   }
 
   // Check user status first
-  switch (profile.status) {
-    case "pending":
-      await supabase.auth.signOut();
+  if (profile.status !== "active") {
+    await supabase.auth.signOut();
+    if (profile.status === "pending") {
       return {
         status: "pending_approval",
         message: "Your account is pending approval from a super admin.",
       };
-    case "rejected":
-      await supabase.auth.signOut();
+    }
+    if (profile.status === "rejected") {
       return {
         status: "rejected",
         message: "Your account registration was rejected. Please contact support.",
       };
-    case "active":
-      // Status is active, proceed to role check.
-      break;
+    }
+    return {
+      status: "error",
+      message: "Your account is not active. Please contact support.",
+    };
+  }
+
+  // If status is 'active', redirect based on role
+  switch (profile.role) {
+    case "super_admin":
+      redirect("/super-admin-dashboard");
+    case "admin":
+      redirect("/admin-dashboard");
+    case "staff":
+    case "cashier":
+    case "stock_manager":
+       await supabase.auth.signOut();
+       return {
+        status: "error",
+        message: "Staff members must use the Staff Login page.",
+      };
     default:
       await supabase.auth.signOut();
       return {
         status: "error",
-        message: "Unknown account status. Please contact support.",
+        message: "Invalid role for this application. Please contact support.",
       };
-  }
-
-  // Redirect based on role if status is 'active'
-  if (profile.role === "super_admin") {
-    redirect("/super-admin-dashboard");
-  } else if (profile.role === "admin") {
-    redirect("/admin-dashboard");
-  } else {
-    // Staff and other roles should use their specific login page
-    await supabase.auth.signOut();
-    return {
-      status: "error",
-      message: "Invalid role for this login page. Staff should use the Staff Login.",
-    };
   }
 }
