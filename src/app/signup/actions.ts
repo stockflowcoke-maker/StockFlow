@@ -3,6 +3,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 
 type State = {
   status: "success" | "error";
@@ -37,16 +38,16 @@ export async function signup(
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
   // The 'handle_new_user' trigger will automatically create the corresponding profile.
+  // We've already configured the trigger to auto-confirm the user email.
   const { data: authData, error: authError } = await supabase.auth.signUp({
     email,
     password,
     options: {
-        emailRedirectTo: `${process.env.NEXT_PUBLIC_BASE_URL}/login`,
         data: {
             full_name: fullName,
             business_name: businessName,
             phone_number: phoneNumber,
-            role: 'admin', // Set role in metadata
+            role: 'admin',
         }
     }
   });
@@ -66,9 +67,16 @@ export async function signup(
     };
   }
   
-  // The trigger we created now handles setting the status to 'active'
-  return {
-    status: "success",
-    message: "Your account has been created successfully! You can now log in.",
-  };
+  // If signup is successful, immediately log the user in and redirect.
+  const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+
+  if (loginError) {
+      return {
+          status: "error",
+          message: `Account created, but auto-login failed: ${loginError.message}`,
+      };
+  }
+  
+  redirect('/admin-dashboard');
+
 }

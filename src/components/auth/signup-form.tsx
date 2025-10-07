@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, AlertCircle, CheckCircle } from "lucide-react";
+import { Package, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 
 function SignupButton() {
   const { pending } = useFormStatus();
@@ -43,7 +43,7 @@ function StatusAlert({
       textColor: "text-destructive",
     },
     success: {
-        Icon: CheckCircle,
+        Icon: Loader2,
         bgColor: "bg-success/10",
         borderColor: "border-success/20",
         textColor: "text-slate-800",
@@ -53,22 +53,20 @@ function StatusAlert({
   if (!alertConfig) return null;
 
   const { Icon, bgColor, borderColor, textColor } = alertConfig;
+  const isSuccess = status === 'success';
 
   return (
     <div
       className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${bgColor} ${borderColor} ${textColor}`}
     >
-      <Icon className="h-5 w-5 mt-0.5 flex-shrink-0" />
+      <Icon className={`h-5 w-5 mt-0.5 flex-shrink-0 ${isSuccess ? 'animate-spin' : ''}`} />
       <div className="flex-1 space-y-2">
         <p className="font-bold">{message}</p>
-        {status === 'success' && (
+        {isSuccess && (
              <div className="text-sm space-y-1">
                 <p>
-                    You can now proceed to the login page to access your dashboard.
+                    Redirecting you to your dashboard now...
                 </p>
-                <Button asChild className="mt-2">
-                  <Link href="/login">Go to Login</Link>
-                </Button>
              </div>
         )}
       </div>
@@ -78,7 +76,6 @@ function StatusAlert({
 
 export function SignupForm() {
   const [state, formAction] = useFormState(signup, null);
-  const isSuccess = state?.status === 'success';
 
   return (
     <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8">
@@ -99,7 +96,6 @@ export function SignupForm() {
             <CardContent className="space-y-6">
               {state && <StatusAlert status={state.status} message={state.message} />}
 
-              {!isSuccess && (
                 <>
                 <div className="space-y-2">
                     <Label htmlFor="fullName">Full Name</Label>
@@ -158,15 +154,13 @@ export function SignupForm() {
                     />
                 </div>
                 </>
-              )}
 
               <div>
-                {!isSuccess && <SignupButton />}
+                <SignupButton />
               </div>
             </CardContent>
           </form>
 
-          {!isSuccess && (
             <CardFooter className="flex flex-col items-center justify-center text-sm space-y-4">
                 <p className="text-muted-foreground">
                 Already have an account?{" "}
@@ -175,7 +169,6 @@ export function SignupForm() {
                 </Link>
                 </p>
             </CardFooter>
-          )}
         </Card>
     </div>
   );
