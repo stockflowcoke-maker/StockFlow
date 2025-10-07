@@ -1,4 +1,6 @@
 import type {NextConfig} from 'next';
+require('dotenv').config({ path: './.env.local' });
+
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -23,7 +25,7 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'https' as const,
         hostname: 'picsum.photos',
         port: '',
         pathname: '/**',
