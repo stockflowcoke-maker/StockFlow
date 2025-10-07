@@ -34,12 +34,12 @@ export async function login(prevState: State, formData: FormData): Promise<State
     password,
   });
 
-  if (authError || !authData.user) {
+  if (authError || !authData.user || !authData.session) {
     return { status: "error", message: "Invalid credentials. Please try again." };
   }
 
   // Step 3: Create an authenticated Supabase client using the user's access token
-  const supabaseWithAuth = createClient(authData.session?.access_token);
+  const supabaseWithAuth = createClient(authData.session.access_token);
 
   // Step 4: Query the profile securely under RLS
   const { data: profile, error: profileError } = await supabaseWithAuth

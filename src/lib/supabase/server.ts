@@ -20,7 +20,6 @@ export function createClient(accessToken?: string) {
           cookieStore.set({ name, value: "", ...options });
         },
       },
-      // This is the crucial part for the login fix.
       // If an access token is provided, it will be used to authenticate the request.
       global: {
         headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
