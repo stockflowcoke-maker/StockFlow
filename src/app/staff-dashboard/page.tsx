@@ -46,7 +46,7 @@ export default function StaffDashboardPage() {
                 </CardContent>
                 <CardFooter>
                      <Button asChild className="w-full">
-                        <Link href="/admin-dashboard/sales">
+                        <Link href="/staff-dashboard/sales">
                             Go to Sales
                         </Link>
                     </Button>

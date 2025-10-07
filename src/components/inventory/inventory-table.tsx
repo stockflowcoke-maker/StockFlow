@@ -78,7 +78,7 @@ export function InventoryTable({ data, onEdit, onDelete, loading, onAddNew, isSt
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            {[...Array(isStaff ? 6: 8)].map((_, i) => (
+                            {[...Array(isStaff ? 5 : 7)].map((_, i) => (
                                 <TableCell key={i}><Skeleton className="h-5 w-full" /></TableCell>
                             ))}
                         </TableRow>
@@ -86,7 +86,7 @@ export function InventoryTable({ data, onEdit, onDelete, loading, onAddNew, isSt
                     <TableBody>
                         {[...Array(5)].map((_, i) => (
                             <TableRow key={i}>
-                                {[...Array(isStaff ? 6: 8)].map((_, j) => (
+                                {[...Array(isStaff ? 5 : 7)].map((_, j) => (
                                     <TableCell key={j}><Skeleton className="h-5 w-full" /></TableCell>
                                 ))}
                             </TableRow>
@@ -171,10 +171,10 @@ export function InventoryTable({ data, onEdit, onDelete, loading, onAddNew, isSt
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={isStaff ? 6 : 8} className="h-48 text-center">
+                  <TableCell colSpan={isStaff ? 6 : 7} className="h-48 text-center">
                     <div className="flex flex-col items-center gap-2">
                       <h3 className="text-lg font-semibold">No products found</h3>
-                      <p className="text-muted-foreground">Get started by adding a new product.</p>
+                      <p className="text-muted-foreground">Your inventory is currently empty.</p>
                       {!isStaff && (
                         <Button onClick={onAddNew} className="mt-2">
                             <PlusCircle className="mr-2 h-4 w-4"/>

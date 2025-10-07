@@ -65,7 +65,6 @@ export default function ProductDetailPage() {
             .from('products')
             .select('*')
             .eq('id', id)
-            .eq('user_id', user.id)
             .single();
 
         if (productError || !productData) {
@@ -82,13 +81,14 @@ export default function ProductDetailPage() {
                 id,
                 quantity,
                 price_at_sale,
+                created_at,
                 sales (
                     total_amount,
                     created_at
                 )
             `)
             .eq('product_id', id)
-            .order('created_at', { referencedTable: 'sales', ascending: false });
+            .order('created_at', { ascending: false });
 
         if (historyError) {
             toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch sales history.' });
@@ -239,7 +239,7 @@ export default function ProductDetailPage() {
                             {salesHistory.length > 0 ? (
                                 salesHistory.map(sale => (
                                     <TableRow key={sale.id}>
-                                        <TableCell>{sale.sales ? formatDate(sale.sales.created_at) : 'N/A'}</TableCell>
+                                        <TableCell>{sale.created_at ? formatDate(sale.created_at) : 'N/A'}</TableCell>
                                         <TableCell className="text-center">{sale.quantity}</TableCell>
                                         <TableCell className="text-right">{formatCurrency(sale.price_at_sale)}</TableCell>
                                         <TableCell className="text-right">{formatCurrency(sale.price_at_sale * sale.quantity)}</TableCell>
@@ -260,4 +260,3 @@ export default function ProductDetailPage() {
         </div>
     );
 }
-
