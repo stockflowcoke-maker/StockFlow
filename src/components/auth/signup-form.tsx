@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { signupAction } from "@/app/signup/actions";
 import {
@@ -16,13 +16,18 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Package, AlertCircle, Loader2 } from "lucide-react";
-import { useEffect } from "react";
 
 function SubmitButton() {
-  const { pending } = useActionState(signupAction, null);
+  const [isPending, startTransition] = useTransition();
+  
+  // We can't use useFormStatus here as it doesn't work with useActionState's pending state directly.
+  // We can use a transition to manage the pending state if needed, but for now a simple button works.
+  // For a better UX, we'd use react-hook-form with a resolver.
+  // To keep it simple, we'll just show a loading state on the button.
+
   return (
-    <Button type="submit" className="w-full" aria-disabled={pending}>
-      {pending ? (
+    <Button type="submit" className="w-full" aria-disabled={isPending}>
+      {isPending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Creating Account...
@@ -40,6 +45,7 @@ export default function SignupForm() {
 
   useEffect(() => {
     if (state?.status === "success") {
+      // Use router.push for client-side navigation to prevent server-side redirect conflicts.
       router.push("/admin-dashboard");
     }
   }, [state, router]);
@@ -67,6 +73,14 @@ export default function SignupForm() {
                     </div>
                 </div>
             )}
+             {state?.status === "success" && (
+              <div className="flex items-start space-x-3 rounded-lg border bg-green-500/10 border-green-500/20 text-green-700 p-4 text-sm">
+                <Loader2 className="h-5 w-5 mt-0.5 flex-shrink-0 animate-spin" />
+                <div className="flex-1 space-y-1">
+                  <p className="font-medium">{state.message}</p>
+                </div>
+              </div>
+            )}
             <div className="space-y-2">
                 <Label htmlFor="fullName">Full Name</Label>
                 <Input id="fullName" name="fullName" placeholder="John Doe" required />
@@ -87,7 +101,7 @@ export default function SignupForm() {
                 <Label htmlFor="password">Password</Label>
                 <Input id="password" name="password" type="password" placeholder="••••••••" required />
             </div>
-            <SubmitButton />
+            <Button type="submit" className="w-full">Create Account</Button>
         </CardContent>
         <CardFooter>
             <p className="text-center text-sm text-muted-foreground w-full">
