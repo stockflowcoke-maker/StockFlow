@@ -1,53 +1,103 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
-import { StaffTable } from './staff-table';
-
-const mockStaff = [
-    {
-        id: '1',
-        name: 'Alice Johnson',
-        email: 'alice.j@example.com',
-        role: 'cashier' as const,
-        status: 'active' as const,
-        lastLogin: '2024-05-22T10:00:00Z',
-    },
-    {
-        id: '2',
-        name: 'Bob Williams',
-        email: 'bob.w@example.com',
-        role: 'stock_manager' as const,
-        status: 'active' as const,
-        lastLogin: '2024-05-22T09:30:00Z',
-    },
-    {
-        id: '3',
-        name: 'Charlie Brown',
-        email: 'charlie.b@example.com',
-        role: 'cashier' as const,
-        status: 'inactive' as const,
-        lastLogin: '2024-04-15T17:00:00Z',
-    },
-];
-
+import { StaffTable, type StaffProfile } from './staff-table';
+import { createClient } from '@/lib/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { StaffForm } from '@/components/staff/staff-form';
+import { type StaffFormValues } from '@/components/staff/staff-form';
+import { createStaffMember } from './actions';
 
 export default function StaffPage() {
+    const [staff, setStaff] = useState<StaffProfile[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [editingStaff, setEditingStaff] = useState<StaffProfile | null>(null);
+    const supabase = createClient();
+    const { toast } = useToast();
+
+    const fetchStaff = useCallback(async () => {
+        setLoading(true);
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+            toast({ variant: 'destructive', title: 'Not authenticated' });
+            setLoading(false);
+            return;
+        }
+
+        const { data, error } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('manager_id', user.id);
+
+        if (error) {
+            toast({ variant: 'destructive', title: 'Error fetching staff', description: error.message });
+        } else {
+            // @ts-ignore
+            setStaff(data as StaffProfile[]);
+        }
+        setLoading(false);
+    }, [supabase, toast]);
+
+    useEffect(() => {
+        fetchStaff();
+    }, [fetchStaff]);
+
+    const handleEdit = (staffMember: StaffProfile) => {
+        setEditingStaff(staffMember);
+        setIsFormOpen(true);
+    };
+
+    const handleAddNew = () => {
+        setEditingStaff(null);
+        setIsFormOpen(true);
+    };
+
+    const handleDeactivate = async (staffId: string) => {
+        // Placeholder for deactivation logic
+        toast({ title: 'Pending', description: 'Deactivation functionality to be implemented.' });
+    };
+
+    const handleFormSave = async (values: StaffFormValues) => {
+        const result = await createStaffMember(values);
+
+        if (result.success) {
+            toast({ title: 'Success', description: result.message });
+            setIsFormOpen(false);
+            setEditingStaff(null);
+            fetchStaff(); // Refresh the list
+        } else {
+            toast({ variant: 'destructive', title: 'Error', description: result.message });
+        }
+    };
+    
     return (
         <div className="flex flex-col gap-4 py-4">
+             <StaffForm
+                isOpen={isFormOpen}
+                onOpenChange={setIsFormOpen}
+                onSave={handleFormSave}
+                staffMember={editingStaff}
+            />
             <div className="flex justify-between items-center">
                 <div>
                     <h1 className="text-2xl font-bold">Staff Management</h1>
                     <p className="text-muted-foreground">Add, edit, and manage your staff members.</p>
                 </div>
-                <Button>
+                <Button onClick={handleAddNew}>
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Add Staff
                 </Button>
             </div>
-            <StaffTable data={mockStaff} />
+            <StaffTable 
+                data={staff} 
+                onEdit={handleEdit} 
+                onDeactivate={handleDeactivate} 
+                loading={loading}
+            />
         </div>
     )
 }

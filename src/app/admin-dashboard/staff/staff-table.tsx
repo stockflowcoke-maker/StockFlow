@@ -40,89 +40,94 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { type Profile } from "@/lib/database.types";
 
+export type StaffProfile = Profile;
 
-type Staff = {
-  id: string;
-  name: string;
-  email: string;
-  role: "cashier" | "stock_manager";
-  status: "active" | "inactive";
-  lastLogin: string;
+type StaffTableProps = {
+    data: StaffProfile[];
+    onEdit: (staff: StaffProfile) => void;
+    onDeactivate: (id: string) => void;
+    loading: boolean;
 };
 
-const StatusBadge = ({ status }: { status: Staff["status"] }) => {
+const StatusBadge = ({ status }: { status: StaffProfile["status"] }) => {
     const variant = status === 'active' ? 'success' : 'secondary';
+    // @ts-ignore
     return <Badge variant={variant} className="capitalize">{status}</Badge>;
 };
 
-export const columns: ColumnDef<Staff>[] = [
-    {
-        accessorKey: "name",
-        header: "Name",
-        cell: ({ row }) => <div className="font-medium">{row.getValue("name")}</div>,
-    },
-    {
-        accessorKey: "email",
-        header: ({ column }) => {
-            return (
-                <Button
-                    variant="ghost"
-                    onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                >
-                    Email
-                    <CaretSortIcon className="ml-2 h-4 w-4" />
-                </Button>
-            );
-        },
-        cell: ({ row }) => <div className="lowercase">{row.getValue("email")}</div>,
-    },
-    {
-        accessorKey: "role",
-        header: "Role",
-        cell: ({ row }) => <div className="capitalize">{row.getValue("role").replace('_', ' ')}</div>,
-    },
-    {
-        accessorKey: "status",
-        header: "Status",
-        cell: ({ row }) => <StatusBadge status={row.getValue("status")} />,
-    },
-    {
-        accessorKey: "lastLogin",
-        header: "Last Login",
-        cell: ({ row }) => (
-          <div>
-            {new Date(row.getValue("lastLogin")).toLocaleString()}
-          </div>
-        ),
-    },
-    {
-        id: "actions",
-        cell: ({ row }) => {
-            return (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button aria-haspopup="true" size="icon" variant="ghost">
-                    <MoreHorizontal className="h-4 w-4" />
-                    <span className="sr-only">Toggle menu</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                  <DropdownMenuItem>
-                    <Pencil className="mr-2 h-4 w-4" /> Edit
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="text-destructive">
-                    <Trash2 className="mr-2 h-4 w-4" /> Deactivate
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            );
-        },
-    },
-];
+export function StaffTable({ data, onEdit, onDeactivate, loading }: StaffTableProps) {
 
-export function StaffTable({ data }: { data: Staff[] }) {
+    const columns: ColumnDef<StaffProfile>[] = [
+        {
+            accessorKey: "full_name",
+            header: "Name",
+            cell: ({ row }) => <div className="font-medium">{row.getValue("full_name")}</div>,
+        },
+        {
+            accessorKey: "email",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+                    >
+                        Email
+                        <CaretSortIcon className="ml-2 h-4 w-4" />
+                    </Button>
+                );
+            },
+            cell: ({ row }) => <div className="lowercase">{row.getValue("email")}</div>,
+        },
+        {
+            accessorKey: "role",
+            header: "Role",
+            cell: ({ row }) => <div className="capitalize">{(row.getValue("role") as string)?.replace('_', ' ')}</div>,
+        },
+        {
+            accessorKey: "status",
+            header: "Status",
+            // @ts-ignore
+            cell: ({ row }) => <StatusBadge status={row.getValue("status")} />,
+        },
+        {
+            accessorKey: "last_login",
+            header: "Last Login",
+            cell: ({ row }) => (
+            <div>
+                {row.getValue("last_login") ? new Date(row.getValue("last_login")).toLocaleString() : 'Never'}
+            </div>
+            ),
+        },
+        {
+            id: "actions",
+            cell: ({ row }) => {
+                const staffMember = row.original;
+                return (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                    <Button aria-haspopup="true" size="icon" variant="ghost">
+                        <MoreHorizontal className="h-4 w-4" />
+                        <span className="sr-only">Toggle menu</span>
+                    </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                    <DropdownMenuItem onClick={() => onEdit(staffMember)}>
+                        <Pencil className="mr-2 h-4 w-4" /> Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="text-destructive" onClick={() => onDeactivate(staffMember.id)}>
+                        <Trash2 className="mr-2 h-4 w-4" /> Deactivate
+                    </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                );
+            },
+        },
+    ];
+
+
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
