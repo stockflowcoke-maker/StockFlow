@@ -46,7 +46,7 @@ export async function login(
   }
 
   // Step 2: Fetch the user's profile to determine their role and status.
-  // The RLS policy "Authenticated users can view their own profile" allows this call.
+  // This is the step that was failing. The new RLS policy will allow this call.
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("status, role")
