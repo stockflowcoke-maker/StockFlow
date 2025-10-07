@@ -21,7 +21,7 @@ function LoginButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" className="w-full" aria-disabled={pending}>
-      {pending ? "Logging in..." : "Login"}
+      {pending ? "Logging in..." : "Login as Admin"}
     </Button>
   );
 }
@@ -132,9 +132,16 @@ export function LoginForm() {
 
           <CardFooter className="flex flex-col items-center justify-center text-sm space-y-4">
             <p className="text-muted-foreground">
+              Are you a staff member?{" "}
+              <Link href="/staff-login" className="font-semibold text-primary hover:underline">
+                Login Here
+              </Link>
+            </p>
+            <Separator className="w-full" />
+            <p className="text-muted-foreground">
               Don’t have an account?{" "}
               <Link href="/signup" className="font-semibold text-primary hover:underline">
-                Register Here
+                Register Your Business
               </Link>
             </p>
             
