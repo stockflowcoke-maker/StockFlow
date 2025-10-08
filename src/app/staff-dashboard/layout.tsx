@@ -22,7 +22,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -35,6 +35,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { type Profile } from '@/lib/database.types';
 
 const menuItems = [
   { href: '/staff-dashboard', label: 'Dashboard', icon: Home },
@@ -45,6 +46,7 @@ const menuItems = [
 
 function UserNav() {
   const supabase = createClient();
+  const router = useRouter();
   const [user, setUser] = React.useState<any>(null);
 
   React.useEffect(() => {
@@ -57,10 +59,10 @@ function UserNav() {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    window.location.href = '/login';
+    router.push('/staff-login');
   };
 
-  const getInitials = (email: string) => {
+  const getInitials = (email: string | undefined) => {
     return email ? email.charAt(0).toUpperCase() : 'S';
   }
 
@@ -124,22 +126,47 @@ export default function StaffDashboardLayout({
 }) {
   const pathname = usePathname();
   const { toast } = useToast();
-  const [businessProfile, setBusinessProfile] = React.useState<{business_name: string | null, image_url: string | null} | null>(null);
+  const [businessProfile, setBusinessProfile] = React.useState<Profile | null>(null);
+  const [loading, setLoading] = React.useState(true);
   const supabase = createClient();
+  const router = useRouter();
+
 
   React.useEffect(() => {
-    const fetchProfile = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if(user) {
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (!session) {
+          router.push('/staff-login');
+          return;
+        }
+
         // Staff's profile
         const { data: staffProfile, error: staffError } = await supabase
             .from('profiles')
-            .select('manager_id')
-            .eq('id', user.id)
+            .select('manager_id, role, status')
+            .eq('id', session.user.id)
             .single();
 
-        if (staffError || !staffProfile || !staffProfile.manager_id) {
-            toast({ variant: 'destructive', title: 'Error', description: 'Could not identify your manager.' });
+        if (staffError || !staffProfile) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch your profile.' });
+            await supabase.auth.signOut();
+            router.push('/staff-login');
+            return;
+        }
+
+        const isStaff = staffProfile.role === 'staff' || staffProfile.role === 'cashier' || staffProfile.role === 'stock_manager';
+
+        if (!isStaff || staffProfile.status !== 'active') {
+            toast({ variant: 'destructive', title: 'Access Denied', description: 'Your account is not an active staff account.' });
+            await supabase.auth.signOut();
+            router.push('/staff-login');
+            return;
+        }
+
+        if (!staffProfile.manager_id) {
+             toast({ variant: 'destructive', title: 'Error', description: 'Your account is not linked to a manager.' });
+            await supabase.auth.signOut();
+            router.push('/staff-login');
             return;
         }
 
@@ -153,16 +180,33 @@ export default function StaffDashboardLayout({
         if (managerError || !managerProfile) {
             toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch business information.' });
         } else {
+            // @ts-ignore
             setBusinessProfile(managerProfile);
         }
+        setLoading(false);
       }
-    }
-    fetchProfile();
-  }, [supabase, toast]);
+    );
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, [supabase, router, toast]);
+
   
   const getInitials = (name: string | null | undefined) => {
     return name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'B';
   };
+
+  if (loading) {
+     return (
+      <div className="flex h-screen w-screen items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Package className="h-10 w-10 animate-spin text-primary" />
+          <p className="text-muted-foreground">Loading staff portal...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <SidebarProvider>
@@ -210,3 +254,5 @@ export default function StaffDashboardLayout({
     </SidebarProvider>
   );
 }
+
+    

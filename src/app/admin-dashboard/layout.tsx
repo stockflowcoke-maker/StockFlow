@@ -167,12 +167,11 @@ export default function AdminDashboardLayout({
 
 
   React.useEffect(() => {
-    const checkUser = async () => {
-        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-        
-        if (sessionError || !session) {
-            router.push('/login');
-            return;
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (!session) {
+          router.push('/login');
+          return;
         }
 
         const { data: profileData, error: profileError } = await supabase
@@ -180,26 +179,30 @@ export default function AdminDashboardLayout({
             .select('*')
             .eq('id', session.user.id)
             .single();
-
+        
         if (profileError || !profileData) {
             toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch your profile. Please log in again.' });
             await supabase.auth.signOut();
             router.push('/login');
             return;
         }
-
+        
         if (profileData.role !== 'admin') {
             toast({ variant: 'destructive', title: 'Access Denied', description: 'You do not have permission to view this page.' });
             await supabase.auth.signOut();
             router.push('/login');
             return;
         }
-        
+
         setProfile(profileData);
         setLoading(false);
+      }
+    );
+
+    return () => {
+      authListener.subscription.unsubscribe();
     };
-    checkUser();
-}, [supabase, router, toast]);
+  }, [supabase, router, toast]);
 
     const handleFormSave = async (values: Omit<Product, 'id' | 'created_at' | 'user_id'>) => {
         const { data: { user } } = await supabase.auth.getUser();
@@ -364,3 +367,5 @@ export default function AdminDashboardLayout({
     </SidebarProvider>
   );
 }
+
+    
