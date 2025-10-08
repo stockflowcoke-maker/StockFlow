@@ -1,8 +1,8 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { ClientsTable } from "./clients/clients-table";
-import { Users, Hourglass } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Users, Hourglass, ShieldCheck } from "lucide-react";
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Suspense } from "react";
 
 // This forces the page to be dynamically rendered, ensuring fresh data.
@@ -17,7 +17,7 @@ async function getStats() {
     ] = await Promise.all([
         supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'admin').eq('status', 'active'),
         supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'staff')
+        supabase.from('profiles').select('*', { count: 'exact', head: true }).neq('role', 'admin').neq('role', 'super_admin') // Count all non-admin roles as staff
     ]);
 
     if (clientsError || pendingError || staffError) {
@@ -93,8 +93,11 @@ export default async function SuperAdminDashboardPage() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Client Management</CardTitle>
-                    <p className="text-sm text-muted-foreground">Approve or reject new client registrations.</p>
+                    <div className="flex items-center gap-2">
+                        <ShieldCheck className="h-6 w-6 text-primary" />
+                        <CardTitle>Client Management</CardTitle>
+                    </div>
+                    <CardDescription>Approve, suspend, or manage client accounts across the platform.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Suspense fallback={<div>Loading clients...</div>}>

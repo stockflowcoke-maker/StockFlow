@@ -1,13 +1,11 @@
-
 'use client';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription
 } from "@/components/ui/card";
-import { DollarSign, Package, AlertTriangle, Boxes, TrendingUp, Target, ShieldCheck, Percent, Banknote } from "lucide-react";
+import { DollarSign, Package, AlertTriangle, Boxes } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import React, { useEffect, useState } from "react";
 import { InventoryStatusChart } from "@/components/charts/inventory-status-chart";
@@ -100,18 +98,14 @@ export default function AdminDashboardPage() {
   return (
     <div className="flex flex-col gap-6 py-4">
         <div>
-            <h1 className="text-2xl font-bold">Inventory Management KPIs</h1>
-            <p className="text-muted-foreground">Period: This month</p>
+            <h1 className="text-2xl font-bold">Dashboard</h1>
+            <p className="text-muted-foreground">An overview of your business performance.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <StatCard title="Inventory Turnover Ratio" value={loading ? '...' : '1.1'} icon={TrendingUp} />
-            <StatCard title="Average Inventory" value={loading ? '...' : formatCurrency(stats?.inventoryValue ?? 0)} icon={Banknote} />
-            <StatCard title="Cost of Goods Sold" value={loading ? '...' : formatCurrency(1668573)} icon={DollarSign} />
-            <StatCard title="Service Level" value={loading ? '...' : '95.2%'} icon={Target} />
-            <StatCard title="Days to Sell Inventory" value={loading ? '...' : '16.2'} icon={Package} />
-            <StatCard title="Lead Time" value={loading ? '...' : '14.1'} icon={AlertTriangle} />
-            <StatCard title="Perfect Order Rate" value={loading ? '...' : '94.7%'} icon={ShieldCheck} />
-            <StatCard title="Rate of Return" value={loading ? '...' : '2.1%'} icon={Percent} />
+            <StatCard title="Total Inventory Value" value={loading ? '...' : formatCurrency(stats?.inventoryValue ?? 0)} icon={DollarSign} />
+            <StatCard title="Total Products" value={loading ? '...' : stats?.totalProducts ?? 0} icon={Package} />
+            <StatCard title="Total Stock Units" value={loading ? '...' : stats?.totalStock ?? 0} icon={Boxes} />
+            <StatCard title="Low Stock Items" value={loading ? '...' : stats?.lowStockItems ?? 0} icon={AlertTriangle} />
         </div>
         <div className="grid gap-6 md:grid-cols-2">
             <Card>
@@ -139,5 +133,3 @@ export default function AdminDashboardPage() {
       </div>
   );
 }
-
-    
