@@ -2,8 +2,8 @@
 "use server";
 
 import { z } from "zod";
-import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/server";
+import { adminClient } from "@/lib/supabase/admin"; // Use the dedicated admin client
 import { redirect } from "next/navigation";
 
 type State = {
@@ -23,7 +23,7 @@ export async function login(_: any, formData: FormData): Promise<State> {
   }
 
   const { email, password } = parsed.data;
-  const supabase = createServerSupabaseClient();
+  const supabase = createClient();
 
   const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
     email,
@@ -34,15 +34,7 @@ export async function login(_: any, formData: FormData): Promise<State> {
     return { status: "error", message: "Invalid credentials" };
   }
   
-  // Use a Supabase Admin Client to bypass any RLS issues and reliably fetch the profile.
-  // This is the robust way to handle this server-side check.
-  const adminClient = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { autoRefreshToken: false, persistSession: false } }
-  );
-
-  // Fetch profile with Admin Client to ensure it is found.
+  // Use the Admin Client to bypass RLS and reliably fetch the profile.
   const { data: profile, error: profileError } = await adminClient
     .from("profiles")
     .select("role, status")

@@ -3,6 +3,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { adminClient } from "@/lib/supabase/admin"; // Use the dedicated admin client
 import { redirect } from "next/navigation";
 
 type State = {
@@ -46,8 +47,8 @@ export async function staffLogin(
     };
   }
 
-  // 2. Fetch the user's profile to verify their role and get manager_id
-  const { data: profile, error: profileError } = await supabase
+  // 2. Fetch the user's profile using the Admin client to bypass RLS
+  const { data: profile, error: profileError } = await adminClient
     .from("profiles")
     .select("role, status, manager_id")
     .eq("id", authData.user.id)
@@ -62,7 +63,8 @@ export async function staffLogin(
   }
 
   // 3. Security checks for the staff member
-  if (profile.role !== 'staff' || profile.status !== 'active') {
+  const isStaff = profile.role === 'staff' || profile.role === 'cashier' || profile.role === 'stock_manager';
+  if (!isStaff || profile.status !== 'active') {
     await supabase.auth.signOut();
     return {
         status: "error",
@@ -79,7 +81,7 @@ export async function staffLogin(
     };
   }
   
-  const { data: managerProfile, error: managerError } = await supabase
+  const { data: managerProfile, error: managerError } = await adminClient
     .from('profiles')
     .select('business_id')
     .eq('id', profile.manager_id)
