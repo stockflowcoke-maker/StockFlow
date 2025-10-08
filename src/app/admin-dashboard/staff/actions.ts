@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
-import { createClient } from "@supabase/supabase-js";
+import { adminClient } from "@/lib/supabase/admin"; // Import the new server-only admin client
 
 type State = {
   success: boolean;
@@ -47,28 +47,7 @@ export async function createStaffMember(
 
   const { email, fullName, role, password } = parsed.data;
   
-  // 3. Create a temporary Supabase Admin Client.
-  // This is the key step. This client uses the service_role key and has elevated privileges.
-  // It MUST be created and used only within this secure server-side function.
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!supabaseUrl || !serviceKey) {
-    console.error("Server configuration error: Supabase URL or Service Role Key is missing.");
-    return { 
-      success: false, 
-      message: "Server configuration error. Please contact support." 
-    };
-  }
-
-  const adminClient = createClient(supabaseUrl, serviceKey, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false
-    }
-  });
-
-  // 4. Create the new user in Supabase Auth.
+  // 3. Create the new user in Supabase Auth using the secure adminClient.
   const { data: authData, error: authError } = await adminClient.auth.admin.createUser({
     email,
     password: password,
@@ -91,7 +70,7 @@ export async function createStaffMember(
     return { success: false, message: "Could not create user in authentication system." };
   }
   
-  // 5. Create the corresponding profile in the 'profiles' table.
+  // 4. Create the corresponding profile in the 'profiles' table.
   const { error: profileError } = await adminClient
     .from('profiles')
     .insert({
@@ -110,7 +89,7 @@ export async function createStaffMember(
     return { success: false, message: `Failed to create user profile: ${profileError.message}` };
   }
 
-  // 6. Success!
+  // 5. Success!
   return {
     success: true,
     message: `Staff member ${fullName} created successfully.`,
