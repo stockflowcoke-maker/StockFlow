@@ -26,7 +26,7 @@ import { Skeleton } from '../ui/skeleton';
 import Link from 'next/link';
 import { Card, CardHeader, CardContent, CardTitle, CardDescription } from '../ui/card';
 import { Input } from '../ui/input';
-import { useReactTable, getCoreRowModel, getFilteredRowModel, getPaginationRowModel } from '@tanstack/react-table';
+import { useReactTable, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, flexRender } from '@tanstack/react-table';
 import type { ColumnDef } from '@tanstack/react-table';
 
 export type Product = {
@@ -328,3 +328,5 @@ export function InventoryTable({ data, onEdit, onDelete, loading, onAddNew, isSt
     </Card>
   );
 }
+
+    
