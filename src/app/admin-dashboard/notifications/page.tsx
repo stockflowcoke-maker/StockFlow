@@ -2,44 +2,41 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { AlertTriangle, Bell, CheckCircle } from 'lucide-react';
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { type Product } from '@/components/inventory/inventory-table';
+import { Skeleton } from '@/components/ui/skeleton';
+import Link from 'next/link';
 
-const mockNotifications = [
-    {
-        id: 1,
-        type: 'low_stock',
-        title: 'Low Stock Alert',
-        description: 'Samsung 42-inch TV is running low. Current stock: 3 units.',
-        timestamp: '2 minutes ago',
-        read: false,
-    },
-    {
-        id: 2,
-        type: 'announcement',
-        title: 'System Maintenance',
-        description: 'Scheduled maintenance this Friday at 10 PM. Expect brief downtime.',
-        timestamp: '1 hour ago',
-        read: false,
-    },
-    {
-        id: 3,
-        type: 'low_stock',
-        title: 'Low Stock Alert',
-        description: 'HP LaserJet Printer is running low. Current stock: 5 units.',
-        timestamp: '3 hours ago',
-        read: true,
-    },
-    {
-        id: 4,
-        type: 'success',
-        title: 'Inventory Updated',
-        description: 'Successfully imported 50 new items from CSV.',
-        timestamp: '1 day ago',
-        read: true,
-    },
-];
+type Notification = {
+    id: string;
+    type: 'low_stock' | 'announcement' | 'success';
+    title: string;
+    description: string;
+    timestamp: string;
+    read: boolean;
+};
+
+const formatDistanceToNow = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+    let interval = seconds / 31536000;
+    if (interval > 1) return Math.floor(interval) + " years ago";
+    interval = seconds / 2592000;
+    if (interval > 1) return Math.floor(interval) + " months ago";
+    interval = seconds / 86400;
+    if (interval > 1) return Math.floor(interval) + " days ago";
+    interval = seconds / 3600;
+    if (interval > 1) return Math.floor(interval) + " hours ago";
+    interval = seconds / 60;
+    if (interval > 1) return Math.floor(interval) + " minutes ago";
+    return Math.floor(seconds) + " seconds ago";
+}
 
 const NotificationIcon = ({ type }: { type: string }) => {
     switch(type) {
@@ -56,9 +53,50 @@ const NotificationIcon = ({ type }: { type: string }) => {
 
 
 export default function NotificationsPage() {
-    const [notifications, setNotifications] = React.useState(mockNotifications);
+    const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [loading, setLoading] = useState(true);
+    const supabase = createClient();
+    const { toast } = useToast();
 
-    const markAsRead = (id: number) => {
+    const fetchNotifications = useCallback(async () => {
+        setLoading(true);
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+            toast({ variant: 'destructive', title: 'Not authenticated' });
+            setLoading(false);
+            return;
+        }
+
+        const { data: lowStockProducts, error } = await supabase
+            .from('products')
+            .select('*')
+            .eq('user_id', user.id)
+            .lt('current_stock', 10)
+            .gt('current_stock', 0);
+
+        if (error) {
+            toast({ variant: 'destructive', title: 'Error fetching notifications', description: error.message });
+        } else {
+            const lowStockNotifications: Notification[] = lowStockProducts.map((p: Product) => ({
+                id: p.id,
+                type: 'low_stock',
+                title: 'Low Stock Alert',
+                description: `${p.name} is running low. Current stock: ${p.current_stock} units.`,
+                timestamp: formatDistanceToNow(p.created_at), // Using created_at as a proxy for update time
+                read: false, // In a real app, you'd store read status
+            }));
+            setNotifications(lowStockNotifications);
+        }
+
+        setLoading(false);
+
+    }, [supabase, toast]);
+
+    useEffect(() => {
+        fetchNotifications();
+    }, [fetchNotifications]);
+
+    const markAsRead = (id: string) => {
         setNotifications(
             notifications.map(n => (n.id === id ? { ...n, read: true } : n))
         );
@@ -87,34 +125,48 @@ export default function NotificationsPage() {
             <Card>
                 <CardContent className="p-0">
                     <div className="flex flex-col">
-                        {notifications.map((notification, index) => (
-                            <div
-                                key={notification.id}
-                                onClick={() => markAsRead(notification.id)}
-                                className={`flex items-start gap-4 p-4 cursor-pointer hover:bg-muted/50 ${
-                                    !notification.read ? 'bg-primary/5' : ''
-                                } ${index < notifications.length -1 ? 'border-b' : ''}`}
-                            >
-                                <div className={`mt-1 ${!notification.read ? 'opacity-100' : 'opacity-50'}`}>
-                                    <NotificationIcon type={notification.type} />
-                                </div>
-                                <div className="flex-1">
-                                    <p className={`font-medium ${!notification.read ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
-                                        {notification.title}
-                                    </p>
-                                    <p className={`text-sm ${!notification.read ? 'text-foreground' : 'text-muted-foreground'}`}>
-                                        {notification.description}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                        {notification.timestamp}
-                                    </p>
-                                </div>
-                                {!notification.read && (
-                                    <div className="h-2.5 w-2.5 rounded-full bg-primary mt-1.5" />
-                                )}
-                            </div>
-                        ))}
-                         {notifications.length === 0 && (
+                        {loading ? (
+                            [...Array(3)].map((_, i) => (
+                               <div key={i} className="flex items-start gap-4 p-4 border-b">
+                                    <Skeleton className="h-6 w-6 rounded-full" />
+                                    <div className="flex-1 space-y-2">
+                                        <Skeleton className="h-4 w-1/4" />
+                                        <Skeleton className="h-4 w-3/4" />
+                                        <Skeleton className="h-3 w-1/2" />
+                                    </div>
+                                    <Skeleton className="h-3 w-3 rounded-full" />
+                               </div>
+                            ))
+                        ) : notifications.length > 0 ? (
+                            notifications.map((notification, index) => (
+                                <Link key={notification.id} href={`/admin-dashboard/inventory/${notification.id}`} passHref>
+                                    <div
+                                        onClick={() => markAsRead(notification.id)}
+                                        className={`flex items-start gap-4 p-4 cursor-pointer hover:bg-muted/50 ${
+                                            !notification.read ? 'bg-primary/5' : ''
+                                        } ${index < notifications.length - 1 ? 'border-b' : ''}`}
+                                    >
+                                        <div className={`mt-1 ${!notification.read ? 'opacity-100' : 'opacity-50'}`}>
+                                            <NotificationIcon type={notification.type} />
+                                        </div>
+                                        <div className="flex-1">
+                                            <p className={`font-medium ${!notification.read ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>
+                                                {notification.title}
+                                            </p>
+                                            <p className={`text-sm ${!notification.read ? 'text-foreground' : 'text-muted-foreground'}`}>
+                                                {notification.description}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground mt-1">
+                                                {notification.timestamp}
+                                            </p>
+                                        </div>
+                                        {!notification.read && (
+                                            <div className="h-2.5 w-2.5 rounded-full bg-primary mt-1.5 shrink-0" />
+                                        )}
+                                    </div>
+                                </Link>
+                            ))
+                        ) : (
                             <div className="p-10 text-center text-muted-foreground">
                                 <Bell className="h-12 w-12 mx-auto mb-2" />
                                 You have no notifications.
