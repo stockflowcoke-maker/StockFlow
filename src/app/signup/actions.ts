@@ -22,11 +22,8 @@ export async function signupAction(
   const parsed = schema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    // In this simplified version, we can't easily show errors on the form.
-    // The main goal is to prevent the crash.
-    // For a better UX, we'd need the state management back, but this is the most direct fix.
-    console.error(parsed.error.flatten().fieldErrors);
-    return;
+    const errorMessage = parsed.error.errors.map(e => e.message).join(', ');
+    return redirect('/signup?error=' + encodeURIComponent(errorMessage));
   }
 
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
