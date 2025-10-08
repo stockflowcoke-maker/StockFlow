@@ -3,7 +3,6 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { adminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 
 type State = {
@@ -34,8 +33,7 @@ export async function login(_: any, formData: FormData): Promise<State> {
     return { status: "error", message: "Invalid credentials" };
   }
   
-  // Use the admin client to bypass RLS and securely fetch the user's role and status.
-  const { data: profile, error: profileError } = await adminClient
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role, status")
     .eq("id", authData.user.id)
