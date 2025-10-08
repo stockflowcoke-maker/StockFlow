@@ -2,8 +2,8 @@
 "use server";
 
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
-import { adminClient } from "@/lib/supabase/admin";
+import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
 
 type State = {
   success: boolean;
@@ -25,7 +25,7 @@ const schema = z.object({
 export async function createStaffMember(
   values: z.infer<typeof schema>
 ): Promise<State> {
-  const supabase = createClient();
+  const supabase = createServerSupabaseClient();
 
   const { data: { user: adminUser } } = await supabase.auth.getUser();
 
@@ -43,6 +43,12 @@ export async function createStaffMember(
   }
 
   const { email, fullName, role, password } = parsed.data;
+
+  // Create the admin client directly inside the function to ensure env vars are loaded.
+  const adminClient = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  );
 
   // Step 1: Create the user in Auth using the Admin Client
   const { data: authData, error: authError } = await adminClient.auth.admin.createUser({
