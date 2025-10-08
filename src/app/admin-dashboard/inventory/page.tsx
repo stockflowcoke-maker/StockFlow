@@ -73,9 +73,10 @@ export default function InventoryPage() {
   const handleDelete = async (productId: string) => {
     if (isStaffDashboard || !user) return;
 
-    const { data: saleItems, error: saleItemsError } = await supabase
+    // Check if the product has associated sale_items records
+    const { count, error: saleItemsError } = await supabase
         .from('sale_items')
-        .select('id', { count: 'exact', head: true })
+        .select('*', { count: 'exact', head: true })
         .eq('product_id', productId);
 
     if (saleItemsError) {
@@ -83,12 +84,16 @@ export default function InventoryPage() {
         return;
     }
 
-    // @ts-ignore
-    if (saleItems.count > 0) {
-        toast({ variant: 'destructive', title: 'Cannot Delete Product', description: 'This product has associated sales records and cannot be deleted.' });
+    if (count !== null && count > 0) {
+        toast({ 
+            variant: 'destructive', 
+            title: 'Cannot Delete Product', 
+            description: `This product cannot be deleted because it is associated with ${count} sale record(s).` 
+        });
         return;
     }
     
+    // If no dependencies, proceed with deletion
     const { error } = await supabase
         .from('products')
         .delete()
@@ -98,7 +103,7 @@ export default function InventoryPage() {
         toast({ variant: 'destructive', title: 'Error deleting product', description: error.message });
     } else {
         toast({ title: 'Success', description: 'Product deleted successfully.' });
-        fetchProducts();
+        fetchProducts(); // Refresh the product list
     }
 };
 
