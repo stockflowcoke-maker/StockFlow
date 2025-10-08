@@ -3,6 +3,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { adminClient } from "@/lib/supabase/admin";
 
 type State = {
   success: boolean;
@@ -43,8 +44,8 @@ export async function createStaffMember(
 
   const { email, fullName, role, password } = parsed.data;
 
-  // Step 1: Create the user in Auth
-  const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+  // Step 1: Create the user in Auth using the Admin Client
+  const { data: authData, error: authError } = await adminClient.auth.admin.createUser({
     email,
     password: password,
     email_confirm: true, // Auto-confirm the email for immediate login
@@ -60,7 +61,7 @@ export async function createStaffMember(
   }
   
   // Step 2: Insert the profile with the manager's ID
-  const { error: profileError } = await supabase
+  const { error: profileError } = await adminClient
     .from('profiles')
     .insert({
         id: authData.user.id,
@@ -74,7 +75,7 @@ export async function createStaffMember(
   if (profileError) {
     console.error("Profile insert error:", profileError);
     // If profile insert fails, clean up the created auth user
-    await supabase.auth.admin.deleteUser(authData.user.id);
+    await adminClient.auth.admin.deleteUser(authData.user.id);
     return { success: false, message: `Failed to create profile: ${profileError.message}` };
   }
 
