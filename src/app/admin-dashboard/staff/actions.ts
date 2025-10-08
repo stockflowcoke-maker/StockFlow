@@ -44,6 +44,7 @@ export async function createStaffMember(
 
   const { email, fullName, role, password } = parsed.data;
   
+  // Create the admin client directly inside the function to ensure env vars are loaded.
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -54,7 +55,6 @@ export async function createStaffMember(
     };
   }
 
-  // Create the admin client directly inside the function to ensure env vars are loaded.
   const adminClient = createClient(supabaseUrl, serviceKey);
 
   // Step 1: Create the user in Auth using the Admin Client
