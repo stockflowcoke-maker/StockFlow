@@ -224,7 +224,7 @@ export default function ProductDetailPage() {
                     <Card>
                         <CardContent className="p-2">
                             <Image 
-                                src={product.barcode ? `https://placehold.co/600x400?text=${product.name}` : 'https://placehold.co/600x400?text=No+Image'}
+                                src={product.barcode ? `https://placehold.co/600x400?text=${encodeURIComponent(product.name)}` : 'https://placehold.co/600x400?text=No+Image'}
                                 alt={product.name}
                                 width={600}
                                 height={400}
@@ -275,5 +275,4 @@ export default function ProductDetailPage() {
         </div>
     );
 }
-
     
