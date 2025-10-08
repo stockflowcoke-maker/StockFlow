@@ -120,6 +120,47 @@ export default function ReportsPage() {
         fetchReportsData();
     }, [fetchReportsData]);
 
+    const handleExport = () => {
+        if (!stats || salesData.length === 0 || topProducts.length === 0) {
+            toast({ variant: 'destructive', title: 'No data to export' });
+            return;
+        }
+
+        let csvContent = "data:text/csv;charset=utf-8,";
+
+        // KPIs
+        csvContent += "Key Performance Indicators\n";
+        csvContent += `Total Revenue,${stats.totalRevenue}\n`;
+        csvContent += `Total Sales,${stats.totalSales}\n`;
+        csvContent += `Average Sale Value,${stats.averageSaleValue}\n\n`;
+        
+        // Sales Data
+        csvContent += "Sales Overview (Last 30 Days)\n";
+        csvContent += "Date,Revenue\n";
+        salesData.forEach(row => {
+            csvContent += `${row.date},${row.revenue}\n`;
+        });
+        csvContent += "\n";
+
+        // Top Products
+        csvContent += "Top Selling Products\n";
+        csvContent += "Product Name,Units Sold,Revenue\n";
+        topProducts.forEach(row => {
+            csvContent += `${row.name.replace(/,/g, '')},${row.unitsSold},${row.revenue}\n`;
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "sales_report.csv");
+        document.body.appendChild(link);
+
+        link.click();
+        document.body.removeChild(link);
+
+        toast({ title: 'Success', description: 'Report has been exported.' });
+    };
+
     if (loading) {
         return (
             <div className="flex flex-col gap-6 py-4">
@@ -155,7 +196,7 @@ export default function ReportsPage() {
                 </div>
                 <div className="flex items-center gap-2">
                     <DateRangePicker />
-                    <Button variant="outline">
+                    <Button variant="outline" onClick={handleExport}>
                         <Download className="mr-2 h-4 w-4" />
                         Export
                     </Button>
@@ -225,8 +266,8 @@ export default function ReportsPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {topProducts.length > 0 ? topProducts.map(product => (
-                                    <TableRow key={product.name}>
+                                {topProducts.length > 0 ? topProducts.map((product, index) => (
+                                    <TableRow key={index}>
                                         <TableCell className="font-medium">{product.name}</TableCell>
                                         <TableCell className="text-center">{product.unitsSold}</TableCell>
                                         <TableCell className="text-right">{formatCurrency(product.revenue)}</TableCell>
