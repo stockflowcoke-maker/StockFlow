@@ -1,3 +1,4 @@
+
 import { NextResponse, type NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 
@@ -66,8 +67,11 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
-     * Feel free to modify this pattern to include more paths.
+     * - / (the root marketing page)
+     * - /terms, /privacy, /cookies (legal pages)
+     * - /login, /signup, /staff-login (auth pages)
+     * This ensures the middleware only runs on protected dashboard routes.
      */
-    '/((?!_next/static|_next/image|favicon.ico).*)',
+    '/((?!_next/static|_next/image|favicon.ico|terms|privacy|cookies|login|signup|staff-login|$).*)',
   ],
 }
