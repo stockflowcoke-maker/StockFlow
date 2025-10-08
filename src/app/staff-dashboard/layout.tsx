@@ -202,23 +202,6 @@ export default function StaffDashboardLayout({
             ))}
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter>
-           <SidebarMenu>
-                <SidebarMenuItem>
-                     <Link href="/staff-dashboard/settings" passHref>
-                        <SidebarMenuButton
-                            variant="default"
-                            size="lg"
-                            disabled
-                            tooltip="Settings"
-                        >
-                            <Settings />
-                            <span className="group-data-[collapsible=icon]:hidden">Settings</span>
-                        </SidebarMenuButton>
-                     </Link>
-                </SidebarMenuItem>
-           </SidebarMenu>
-        </SidebarFooter>
       </Sidebar>
       <div className="flex-1 flex flex-col">
         <Header />

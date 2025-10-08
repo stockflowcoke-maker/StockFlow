@@ -49,13 +49,19 @@ export async function createStaffMember(
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !serviceKey) {
+    console.error("Server configuration error: Supabase URL or Service Role Key is missing.");
     return { 
       success: false, 
       message: "Server configuration error: Supabase URL or Service Role Key is missing. Please contact support." 
     };
   }
 
-  const adminClient = createClient(supabaseUrl, serviceKey);
+  const adminClient = createClient(supabaseUrl, serviceKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false
+    }
+  });
 
   // Step 1: Create the user in Auth using the Admin Client
   const { data: authData, error: authError } = await adminClient.auth.admin.createUser({
@@ -66,7 +72,7 @@ export async function createStaffMember(
 
   if (authError) {
     console.error("Auth error:", authError);
-    return { success: false, message: authError.message };
+    return { success: false, message: `Failed to create auth user: ${authError.message}` };
   }
 
   if (!authData.user) {

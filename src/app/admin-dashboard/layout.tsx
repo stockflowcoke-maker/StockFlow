@@ -165,26 +165,37 @@ export default function AdminDashboardLayout({
 
 
   React.useEffect(() => {
-    const fetchProfile = async () => {
+    const checkUser = async () => {
         const { data: { session } } = await supabase.auth.getSession();
         
         if (!session) {
-            // No session, do nothing and let the user view the page.
-            // A server-side middleware should be the primary guard.
+            router.push('/login');
             return;
         }
 
-        const { data: profileData } = await supabase
+        const { data: profileData, error } = await supabase
             .from('profiles')
             .select('*')
             .eq('id', session.user.id)
             .single();
 
-        if (profileData) {
-          setProfile(profileData);
+        if (error || !profileData) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch your profile. Please log in again.' });
+            await supabase.auth.signOut();
+            router.push('/login');
+            return;
         }
+
+        if (profileData.role !== 'admin') {
+            toast({ variant: 'destructive', title: 'Access Denied', description: 'You do not have permission to view this page.' });
+            await supabase.auth.signOut();
+            router.push('/login');
+            return;
+        }
+        
+        setProfile(profileData);
     };
-    fetchProfile();
+    checkUser();
 }, [supabase, router, toast]);
 
     const handleFormSave = async (values: Omit<Product, 'id' | 'created_at' | 'user_id'>) => {

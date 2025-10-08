@@ -53,7 +53,7 @@ export function StaffLoginForm() {
   const [state, formAction] = useActionState(staffLogin, null);
 
   return (
-    <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8">
+    <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8 bg-muted/40">
         <Card className="w-full max-w-md shadow-lg">
           <CardHeader className="text-center">
             <div className="mx-auto h-12 w-12 text-primary">
@@ -119,18 +119,6 @@ export function StaffLoginForm() {
                 Admin Login
               </Link>
             </p>
-             <div className="w-full flex flex-col items-center gap-4">
-                <div className="relative w-full flex items-center">
-                    <Separator className="flex-1" />
-                    <span className="px-2 text-xs text-muted-foreground">Or continue as</span>
-                    <Separator className="flex-1" />
-                </div>
-                <div className="w-full flex gap-4">
-                    <Button asChild variant="outline" className="w-full">
-                        <Link href="/staff-dashboard">Staff (No Auth)</Link>
-                    </Button>
-                </div>
-            </div>
           </CardFooter>
         </Card>
     </div>
