@@ -73,36 +73,34 @@ export default function InventoryPage() {
   const handleDelete = async (productId: string) => {
     if (isStaffDashboard || !user) return;
 
-    // First, check if there are related sale_items
     const { data: saleItems, error: saleItemsError } = await supabase
-      .from('sale_items')
-      .select('id')
-      .eq('product_id', productId)
-      .limit(1);
+        .from('sale_items')
+        .select('id', { count: 'exact', head: true })
+        .eq('product_id', productId);
 
     if (saleItemsError) {
-      toast({ variant: 'destructive', title: 'Error checking dependencies', description: saleItemsError.message });
-      return;
+        toast({ variant: 'destructive', title: 'Error checking dependencies', description: saleItemsError.message });
+        return;
     }
 
-    if (saleItems && saleItems.length > 0) {
-      toast({ variant: 'destructive', title: 'Cannot Delete Product', description: 'This product has associated sales records and cannot be deleted.' });
-      return;
+    // @ts-ignore
+    if (saleItems.count > 0) {
+        toast({ variant: 'destructive', title: 'Cannot Delete Product', description: 'This product has associated sales records and cannot be deleted.' });
+        return;
     }
-
-    // If no dependencies, proceed with deletion
+    
     const { error } = await supabase
-      .from('products')
-      .delete()
-      .eq('id', productId);
+        .from('products')
+        .delete()
+        .eq('id', productId);
 
     if (error) {
-      toast({ variant: 'destructive', title: 'Error deleting product', description: error.message });
+        toast({ variant: 'destructive', title: 'Error deleting product', description: error.message });
     } else {
-      toast({ title: 'Success', description: 'Product deleted successfully.' });
-      fetchProducts();
+        toast({ title: 'Success', description: 'Product deleted successfully.' });
+        fetchProducts();
     }
-  };
+};
 
 
   const handleFormSave = async (values: Omit<Product, 'id' | 'created_at' | 'user_id'>) => {
