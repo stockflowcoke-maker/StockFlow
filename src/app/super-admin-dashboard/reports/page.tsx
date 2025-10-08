@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
@@ -9,13 +9,19 @@ import { Users, AlertTriangle, LogIn, Headset, Download } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import { createClient } from '@/lib/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const mockAuditLogs = [
-    { id: '1', user: 'Jane Doe (Staff)', business: 'Gadget Galaxy', action: 'Processed Sale #5124', timestamp: '2023-11-01 10:15 AM', status: 'Completed' },
-    { id: '2', user: 'John Smith (Admin)', business: 'The Corner Store', action: 'Added new product: Organic Apples', timestamp: '2023-11-01 09:45 AM', status: 'Completed' },
-    { id: '3', user: 'support@stockflow.com', business: 'System-Wide', action: 'Applied security patch v1.2.3', timestamp: '2023-11-01 08:00 AM', status: 'Completed' },
-    { id: '4', user: 'Peter Pan (Staff)', business: 'Book Nook', action: 'Attempted to edit price for "The Great Gatsby"', timestamp: '2023-10-31 04:30 PM', status: 'Denied' },
-];
+type AuditLog = {
+    id: number;
+    created_at: string;
+    action: string;
+    details: string | null;
+    staff: { full_name: string | null } | null;
+    business: { business_name: string | null } | null;
+};
+
 
 const mockSystemErrors = [
     { id: 'err1', type: 'Database Connection', business: 'Gadget Galaxy', user: 'Jane Doe', timestamp: '2023-10-31 02:00 PM', status: 'Resolved' },
@@ -28,6 +34,43 @@ const mockSupportRequests = [
 ];
 
 export default function ReportsPage() {
+    const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+    const [loading, setLoading] = useState(true);
+    const supabase = createClient();
+    const { toast } = useToast();
+
+    const formatTimestamp = (ts: string) => new Date(ts).toLocaleString();
+
+    const fetchAuditLogs = useCallback(async () => {
+        setLoading(true);
+        const { data, error } = await supabase
+            .from('staff_activity_logs')
+            .select(`
+                id,
+                created_at,
+                action,
+                details,
+                staff:profiles!staff_activity_logs_staff_id_fkey(
+                    full_name,
+                    business:profiles!profiles_manager_id_fkey(business_name)
+                )
+            `)
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            toast({ variant: 'destructive', title: 'Error fetching audit logs', description: error.message });
+        } else {
+             // @ts-ignore
+            setAuditLogs(data || []);
+        }
+        setLoading(false);
+    }, [supabase, toast]);
+
+    useEffect(() => {
+        fetchAuditLogs();
+    }, [fetchAuditLogs]);
+
+
     return (
         <div className="flex flex-col gap-6 py-4">
             <div className="flex justify-between items-center">
@@ -100,30 +143,38 @@ export default function ReportsPage() {
                             <CardDescription>A record of all actions performed across the system.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                             <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>User / Role</TableHead>
-                                        <TableHead>Business</TableHead>
-                                        <TableHead>Action</TableHead>
-                                        <TableHead>Timestamp</TableHead>
-                                        <TableHead>Status</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {mockAuditLogs.map(log => (
-                                        <TableRow key={log.id}>
-                                            <TableCell className="font-medium">{log.user}</TableCell>
-                                            <TableCell>{log.business}</TableCell>
-                                            <TableCell>{log.action}</TableCell>
-                                            <TableCell>{log.timestamp}</TableCell>
-                                            <TableCell>
-                                                <Badge variant={log.status === 'Completed' ? 'success' : 'destructive'}>{log.status}</Badge>
-                                            </TableCell>
+                            {loading ? (
+                                <div className="space-y-2">
+                                    <Skeleton className="h-12 w-full" />
+                                    <Skeleton className="h-12 w-full" />
+                                    <Skeleton className="h-12 w-full" />
+                                </div>
+                            ) : (
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>User</TableHead>
+                                            <TableHead>Business</TableHead>
+                                            <TableHead>Action Details</TableHead>
+                                            <TableHead>Timestamp</TableHead>
                                         </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {auditLogs.length > 0 ? auditLogs.map(log => (
+                                            <TableRow key={log.id}>
+                                                <TableCell className="font-medium">{log.staff?.full_name || 'N/A'}</TableCell>
+                                                <TableCell>{log.staff?.business?.business_name || 'N/A'}</TableCell>
+                                                <TableCell>{log.details}</TableCell>
+                                                <TableCell>{formatTimestamp(log.created_at)}</TableCell>
+                                            </TableRow>
+                                        )) : (
+                                            <TableRow>
+                                                <TableCell colSpan={4} className="h-24 text-center">No activity logs found.</TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            )}
                         </CardContent>
                     </Card>
                 </TabsContent>
@@ -208,3 +259,5 @@ export default function ReportsPage() {
         </div>
     );
 }
+
+    
