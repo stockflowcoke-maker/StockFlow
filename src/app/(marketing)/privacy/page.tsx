@@ -1,13 +1,20 @@
 
+'use client';
+import { useState, useEffect } from 'react';
+
 export default function PrivacyPage() {
-    const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const [effectiveDate, setEffectiveDate] = useState('');
+
+    useEffect(() => {
+        setEffectiveDate(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }));
+    }, []);
 
     return (
         <div className="bg-background">
             <div className="container mx-auto px-4 py-16">
                 <article className="prose max-w-4xl mx-auto">
                     <h1>Privacy Policy</h1>
-                    <p className="text-muted-foreground">Effective Date: {today}</p>
+                    {effectiveDate && <p className="text-muted-foreground">Effective Date: {effectiveDate}</p>}
                     
                     <h2>1. Information We Collect</h2>
                     <p>We collect information you provide directly to us, such as when you create an account, update your profile, use the interactive features of our services, or otherwise communicate with us. This information may include your name, email address, phone number, business name, and any other information you choose to provide.</p>

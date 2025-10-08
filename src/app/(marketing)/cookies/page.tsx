@@ -1,13 +1,20 @@
 
+'use client';
+import { useState, useEffect } from 'react';
+
 export default function CookiePolicyPage() {
-    const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const [effectiveDate, setEffectiveDate] = useState('');
+
+    useEffect(() => {
+        setEffectiveDate(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }));
+    }, []);
 
     return (
         <div className="bg-background">
             <div className="container mx-auto px-4 py-16">
                 <article className="prose max-w-4xl mx-auto">
                     <h1>Cookie Policy</h1>
-                    <p className="text-muted-foreground">Effective Date: {today}</p>
+                    {effectiveDate && <p className="text-muted-foreground">Effective Date: {effectiveDate}</p>}
                     
                     <h2>What Are Cookies</h2>
                     <p>As is common practice with almost all professional websites, this site uses cookies, which are tiny files that are downloaded to your computer, to improve your experience. This page describes what information they gather, how we use it, and why we sometimes need to store these cookies.</p>

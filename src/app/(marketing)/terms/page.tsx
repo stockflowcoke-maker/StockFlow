@@ -1,13 +1,20 @@
 
+'use client';
+import { useState, useEffect } from 'react';
+
 export default function TermsPage() {
-    const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const [effectiveDate, setEffectiveDate] = useState('');
+
+    useEffect(() => {
+        setEffectiveDate(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }));
+    }, []);
 
     return (
         <div className="bg-background">
             <div className="container mx-auto px-4 py-16">
                 <article className="prose max-w-4xl mx-auto">
                     <h1>Terms and Conditions</h1>
-                    <p className="text-muted-foreground">Effective Date: {today}</p>
+                    {effectiveDate && <p className="text-muted-foreground">Effective Date: {effectiveDate}</p>}
                     
                     <h2>1. Introduction</h2>
                     <p>By using StockFlow (the "Service"), you agree to these Terms and Conditions. If you disagree with any part of the terms, then you may not access the Service.</p>

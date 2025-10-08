@@ -8,6 +8,7 @@ import { Menu, Package } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -19,6 +20,11 @@ const navLinks = [
 export function Header() {
   const isMobile = useIsMobile();
   const pathname = usePathname();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const NavContent = () => (
     <>
@@ -45,7 +51,7 @@ export function Header() {
           <span className="font-bold font-headline">StockFlow</span>
         </Link>
 
-        {isMobile ? (
+        {isClient && isMobile ? (
           <div className="flex-1 flex justify-end">
              <Sheet>
                 <SheetTrigger asChild>
@@ -73,7 +79,7 @@ export function Header() {
           </div>
         ) : (
           <>
-            <nav className="flex items-center gap-6 text-sm">
+            <nav className="hidden md:flex items-center gap-6 text-sm">
               <NavContent />
             </nav>
             <div className="flex flex-1 items-center justify-end gap-2">
