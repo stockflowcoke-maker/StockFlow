@@ -34,8 +34,8 @@ export async function login(_: any, formData: FormData): Promise<State> {
     return { status: "error", message: "Invalid credentials" };
   }
   
-  // Use the standard client, which will now work because of the relaxed RLS policy.
-  const { data: profile, error: profileError } = await supabase
+  // Use the admin client to bypass RLS and securely fetch the user's role and status.
+  const { data: profile, error: profileError } = await adminClient
     .from("profiles")
     .select("role, status")
     .eq("id", authData.user.id)
