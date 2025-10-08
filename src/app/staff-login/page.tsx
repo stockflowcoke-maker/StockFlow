@@ -1,9 +1,10 @@
+
 import { StaffLoginForm } from "@/components/auth/staff-login-form";
 
 export default function StaffLoginPage() {
   return (
-    <main>
+     <div className="bg-gray-50">
       <StaffLoginForm />
-    </main>
+    </div>
   );
 }

@@ -1,9 +1,10 @@
+
 import { LoginForm } from "@/components/auth/login-form";
 
 export default function LoginPage() {
   return (
-    <main>
+    <div className="bg-gray-50">
       <LoginForm />
-    </main>
+    </div>
   );
 }
