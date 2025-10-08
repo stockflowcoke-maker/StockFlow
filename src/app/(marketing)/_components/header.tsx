@@ -51,46 +51,51 @@ export function Header() {
           <span className="font-bold font-headline">StockFlow</span>
         </Link>
 
-        {isClient && isMobile ? (
-          <div className="flex-1 flex justify-end">
-             <Sheet>
-                <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                        <Menu className="h-6 w-6" />
-                        <span className="sr-only">Toggle Menu</span>
-                    </Button>
-                </SheetTrigger>
-                <SheetContent side="left">
-                    <div className="flex flex-col gap-6 p-6">
-                        <Link href="/" className="flex items-center gap-2">
-                            <Package className="h-6 w-6 text-primary" />
-                            <span className="font-bold font-headline">StockFlow</span>
-                        </Link>
-                        <nav className="flex flex-col gap-4">
-                           <NavContent />
-                        </nav>
-                         <div className="flex flex-col gap-2 mt-4">
-                            <Button asChild variant="outline"><Link href="/login">Login</Link></Button>
-                            <Button asChild><Link href="/signup">Sign Up</Link></Button>
-                        </div>
-                    </div>
-                </SheetContent>
-            </Sheet>
-          </div>
-        ) : (
-          <>
-            <nav className="hidden md:flex items-center gap-6 text-sm">
-              <NavContent />
-            </nav>
-            <div className="flex flex-1 items-center justify-end gap-2">
-              <Button asChild variant="ghost">
-                <Link href="/login">Login</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/signup">Sign Up</Link>
-              </Button>
+        {isClient ? (
+          isMobile ? (
+            <div className="flex-1 flex justify-end">
+              <Sheet>
+                  <SheetTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                          <Menu className="h-6 w-6" />
+                          <span className="sr-only">Toggle Menu</span>
+                      </Button>
+                  </SheetTrigger>
+                  <SheetContent side="left">
+                      <div className="flex flex-col gap-6 p-6">
+                          <Link href="/" className="flex items-center gap-2">
+                              <Package className="h-6 w-6 text-primary" />
+                              <span className="font-bold font-headline">StockFlow</span>
+                          </Link>
+                          <nav className="flex flex-col gap-4">
+                            <NavContent />
+                          </nav>
+                          <div className="flex flex-col gap-2 mt-4">
+                              <Button asChild variant="outline"><Link href="/login">Login</Link></Button>
+                              <Button asChild><Link href="/signup">Sign Up</Link></Button>
+                          </div>
+                      </div>
+                  </SheetContent>
+              </Sheet>
             </div>
-          </>
+          ) : (
+            <>
+              <nav className="hidden md:flex items-center gap-6 text-sm">
+                <NavContent />
+              </nav>
+              <div className="flex flex-1 items-center justify-end gap-2">
+                <Button asChild variant="ghost">
+                  <Link href="/login">Login</Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/signup">Sign Up</Link>
+                </Button>
+              </div>
+            </>
+          )
+        ) : (
+          // Render a placeholder or nothing on the server
+          <div className="flex-1" />
         )}
       </div>
     </header>
