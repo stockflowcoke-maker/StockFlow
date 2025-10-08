@@ -121,18 +121,13 @@ export default function ReportsPage() {
     }, [fetchReportsData]);
 
     const handleExport = () => {
-        if (!stats || salesData.length === 0 || topProducts.length === 0) {
-            toast({ variant: 'destructive', title: 'No data to export' });
-            return;
-        }
-
         let csvContent = "data:text/csv;charset=utf-8,";
 
         // KPIs
         csvContent += "Key Performance Indicators\n";
-        csvContent += `Total Revenue,${stats.totalRevenue}\n`;
-        csvContent += `Total Sales,${stats.totalSales}\n`;
-        csvContent += `Average Sale Value,${stats.averageSaleValue}\n\n`;
+        csvContent += `Total Revenue,${stats?.totalRevenue || 0}\n`;
+        csvContent += `Total Sales,${stats?.totalSales || 0}\n`;
+        csvContent += `Average Sale Value,${stats?.averageSaleValue || 0}\n\n`;
         
         // Sales Data
         csvContent += "Sales Overview (Last 30 Days)\n";
@@ -285,3 +280,5 @@ export default function ReportsPage() {
         </div>
     );
 }
+
+    
