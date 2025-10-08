@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, AlertCircle } from "lucide-react";
+import { Package, AlertCircle, Home } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 function LoginButton() {
@@ -60,6 +60,9 @@ export function LoginForm() {
     <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8 bg-muted/40">
         <Card className="w-full max-w-md shadow-lg">
           <CardHeader className="text-center">
+             <Link href="/" className="absolute left-4 top-4 text-muted-foreground hover:text-primary transition-colors">
+                <Home className="h-5 w-5" />
+            </Link>
             <div className="mx-auto h-12 w-12 text-primary">
                 <Package className="h-12 w-12" />
             </div>
