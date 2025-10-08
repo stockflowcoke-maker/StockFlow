@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { StaffForm } from '@/components/staff/staff-form';
 import { type StaffFormValues } from '@/components/staff/staff-form';
 import { createStaffMember } from './actions';
+import { Badge } from '@/components/ui/badge';
 
 export default function StaffPage() {
     const [staff, setStaff] = useState<StaffProfile[]>([]);
@@ -51,8 +52,13 @@ export default function StaffPage() {
     };
 
     const handleAddNew = () => {
-        setEditingStaff(null);
-        setIsFormOpen(true);
+        // Temporarily disabled
+        toast({
+            title: "Feature Coming Soon",
+            description: "The ability to add new staff members is currently under development.",
+        });
+        // setEditingStaff(null);
+        // setIsFormOpen(true);
     };
 
     const handleDeactivate = async (staffId: string) => {
@@ -70,16 +76,22 @@ export default function StaffPage() {
     };
 
     const handleFormSave = async (values: StaffFormValues) => {
-        const result = await createStaffMember(values);
+        toast({
+            title: "Feature Coming Soon",
+            description: "The ability to add new staff members is currently under development.",
+        });
+        return;
+        
+        // const result = await createStaffMember(values);
 
-        if (result.success) {
-            toast({ title: 'Success', description: result.message });
-            setIsFormOpen(false);
-            setEditingStaff(null);
-            fetchStaff(); // Refresh the list
-        } else {
-            toast({ variant: 'destructive', title: 'Error', description: result.message });
-        }
+        // if (result.success) {
+        //     toast({ title: 'Success', description: result.message });
+        //     setIsFormOpen(false);
+        //     setEditingStaff(null);
+        //     fetchStaff(); // Refresh the list
+        // } else {
+        //     toast({ variant: 'destructive', title: 'Error', description: result.message });
+        // }
     };
     
     return (
@@ -93,12 +105,15 @@ export default function StaffPage() {
             <div className="flex justify-between items-center">
                 <div>
                     <h1 className="text-2xl font-bold">Staff Management</h1>
-                    <p className="text-muted-foreground">Add, edit, and manage your staff members.</p>
+                    <p className="text-muted-foreground">Manage your staff members.</p>
                 </div>
-                <Button onClick={handleAddNew}>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Staff
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button onClick={handleAddNew} disabled>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Add Staff
+                    </Button>
+                    <Badge variant="warning">Coming Soon</Badge>
+                </div>
             </div>
             <StaffTable 
                 data={staff} 
