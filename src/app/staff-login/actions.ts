@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { adminClient } from "@/lib/supabase/admin"; // Use the dedicated admin client
+import { adminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 
 type State = {

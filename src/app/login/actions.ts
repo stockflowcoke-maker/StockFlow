@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { adminClient } from "@/lib/supabase/admin"; // Use the dedicated admin client
+import { adminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 
 type State = {
@@ -34,8 +34,8 @@ export async function login(_: any, formData: FormData): Promise<State> {
     return { status: "error", message: "Invalid credentials" };
   }
   
-  // Use the Admin Client to bypass RLS and reliably fetch the profile.
-  const { data: profile, error: profileError } = await adminClient
+  // Use the standard client, which will now work because of the relaxed RLS policy.
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role, status")
     .eq("id", authData.user.id)
