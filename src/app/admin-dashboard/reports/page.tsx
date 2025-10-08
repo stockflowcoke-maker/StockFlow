@@ -5,7 +5,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
-import { DollarSign, ShoppingBag, TrendingUp, Download, BarChart, LineChart } from 'lucide-react';
+import { DollarSign, ShoppingBag, TrendingUp, Download } from 'lucide-react';
 import { ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, ComposedChart, Bar } from 'recharts';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { createClient } from '@/lib/supabase/client';
@@ -141,7 +141,8 @@ export default function ReportsPage() {
         csvContent += "Top Selling Products\n";
         csvContent += "Product Name,Units Sold,Revenue\n";
         topProducts.forEach(row => {
-            csvContent += `${row.name.replace(/,/g, '')},${row.unitsSold},${row.revenue}\n`;
+            const name = row.name ? row.name.replace(/,/g, '') : '';
+            csvContent += `${name},${row.unitsSold},${row.revenue}\n`;
         });
 
         const encodedUri = encodeURI(csvContent);
@@ -280,5 +281,7 @@ export default function ReportsPage() {
         </div>
     );
 }
+
+    
 
     
