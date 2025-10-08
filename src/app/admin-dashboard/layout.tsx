@@ -45,6 +45,7 @@ import { useToast } from '@/hooks/use-toast';
 import { InventoryForm } from '@/components/inventory/inventory-form';
 import { Product } from '@/components/inventory/inventory-table';
 import { type Profile } from '@/lib/database.types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const menuItems = [
   { href: '/admin-dashboard', label: 'Dashboard', icon: Home },
@@ -160,26 +161,27 @@ export default function AdminDashboardLayout({
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(null);
   const [profile, setProfile] = React.useState<Profile | null>(null);
+  const [loading, setLoading] = React.useState(true);
   const supabase = createClient();
   const router = useRouter();
 
 
   React.useEffect(() => {
     const checkUser = async () => {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
         
-        if (!session) {
+        if (sessionError || !session) {
             router.push('/login');
             return;
         }
 
-        const { data: profileData, error } = await supabase
+        const { data: profileData, error: profileError } = await supabase
             .from('profiles')
             .select('*')
             .eq('id', session.user.id)
             .single();
 
-        if (error || !profileData) {
+        if (profileError || !profileData) {
             toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch your profile. Please log in again.' });
             await supabase.auth.signOut();
             router.push('/login');
@@ -194,6 +196,7 @@ export default function AdminDashboardLayout({
         }
         
         setProfile(profileData);
+        setLoading(false);
     };
     checkUser();
 }, [supabase, router, toast]);
@@ -265,6 +268,17 @@ export default function AdminDashboardLayout({
         setEditingProduct(null); // Clear form for new product
     }
     return null;
+  }
+  
+  if (loading) {
+     return (
+      <div className="flex h-screen w-screen items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Package className="h-10 w-10 animate-spin text-primary" />
+          <p className="text-muted-foreground">Loading your dashboard...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
