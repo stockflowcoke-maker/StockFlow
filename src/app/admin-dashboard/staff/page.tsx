@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { StaffForm } from '@/components/staff/staff-form';
 import { type StaffFormValues } from '@/components/staff/staff-form';
-import { createStaffMember } from './actions';
+import { Badge } from '@/components/ui/badge';
 
 export default function StaffPage() {
     const [staff, setStaff] = useState<StaffProfile[]>([]);
@@ -50,11 +50,6 @@ export default function StaffPage() {
         setIsFormOpen(true);
     };
 
-    const handleAddNew = () => {
-        setEditingStaff(null);
-        setIsFormOpen(true);
-    };
-
     const handleDeactivate = async (staffId: string) => {
         const { error } = await supabase
             .from('profiles')
@@ -88,16 +83,7 @@ export default function StaffPage() {
             return;
         }
 
-        const result = await createStaffMember(values);
-
-        if (result.success) {
-            toast({ title: 'Success', description: result.message });
-            setIsFormOpen(false);
-            setEditingStaff(null);
-            fetchStaff(); // Refresh the list
-        } else {
-            toast({ variant: 'destructive', title: 'Error', description: result.message });
-        }
+        toast({ variant: 'destructive', title: 'Feature Not Available', description: 'Adding new staff members is currently disabled.' });
     };
     
     return (
@@ -114,10 +100,11 @@ export default function StaffPage() {
                     <p className="text-muted-foreground">Manage your staff members.</p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Button onClick={handleAddNew}>
+                    <Button disabled>
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Add Staff
                     </Button>
+                    <Badge variant="outline">Coming Soon</Badge>
                 </div>
             </div>
             <StaffTable 
