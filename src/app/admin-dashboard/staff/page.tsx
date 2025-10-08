@@ -10,7 +10,6 @@ import { useToast } from '@/hooks/use-toast';
 import { StaffForm } from '@/components/staff/staff-form';
 import { type StaffFormValues } from '@/components/staff/staff-form';
 import { createStaffMember } from './actions';
-import { Badge } from '@/components/ui/badge';
 
 export default function StaffPage() {
     const [staff, setStaff] = useState<StaffProfile[]>([]);
@@ -52,13 +51,8 @@ export default function StaffPage() {
     };
 
     const handleAddNew = () => {
-        // Temporarily disabled
-        toast({
-            title: "Feature Coming Soon",
-            description: "The ability to add new staff members is currently under development.",
-        });
-        // setEditingStaff(null);
-        // setIsFormOpen(true);
+        setEditingStaff(null);
+        setIsFormOpen(true);
     };
 
     const handleDeactivate = async (staffId: string) => {
@@ -76,22 +70,34 @@ export default function StaffPage() {
     };
 
     const handleFormSave = async (values: StaffFormValues) => {
-        toast({
-            title: "Feature Coming Soon",
-            description: "The ability to add new staff members is currently under development.",
-        });
-        return;
-        
-        // const result = await createStaffMember(values);
+        // We only handle creation for now. Edit is more complex.
+        if (editingStaff) {
+             toast({
+                title: "Editing Not Implemented",
+                description: "You can update the role. Other edits are coming soon.",
+            });
+            const { error } = await supabase.from('profiles').update({ role: values.role }).eq('id', editingStaff.id);
+            if (error) {
+                 toast({ variant: 'destructive', title: 'Error', description: error.message });
+            } else {
+                 toast({ title: 'Success', description: 'Role updated.' });
+                 setIsFormOpen(false);
+                 setEditingStaff(null);
+                 fetchStaff();
+            }
+            return;
+        }
 
-        // if (result.success) {
-        //     toast({ title: 'Success', description: result.message });
-        //     setIsFormOpen(false);
-        //     setEditingStaff(null);
-        //     fetchStaff(); // Refresh the list
-        // } else {
-        //     toast({ variant: 'destructive', title: 'Error', description: result.message });
-        // }
+        const result = await createStaffMember(values);
+
+        if (result.success) {
+            toast({ title: 'Success', description: result.message });
+            setIsFormOpen(false);
+            setEditingStaff(null);
+            fetchStaff(); // Refresh the list
+        } else {
+            toast({ variant: 'destructive', title: 'Error', description: result.message });
+        }
     };
     
     return (
@@ -108,11 +114,10 @@ export default function StaffPage() {
                     <p className="text-muted-foreground">Manage your staff members.</p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Button onClick={handleAddNew} disabled>
+                    <Button onClick={handleAddNew}>
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Add Staff
                     </Button>
-                    <Badge variant="warning">Coming Soon</Badge>
                 </div>
             </div>
             <StaffTable 

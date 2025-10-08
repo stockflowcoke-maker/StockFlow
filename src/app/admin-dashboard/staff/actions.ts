@@ -10,7 +10,8 @@ type State = {
   message: string;
 };
 
-const schema = z.object({
+// This schema is used on the server, so it includes the password fields.
+const formSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
   role: z.enum(['cashier', 'stock_manager']),
@@ -23,17 +24,19 @@ const schema = z.object({
 
 
 export async function createStaffMember(
-  values: z.infer<typeof schema>
+  values: z.infer<typeof formSchema>
 ): Promise<State> {
   const supabase = createServerSupabaseClient();
 
+  // 1. Get the currently logged-in admin user.
   const { data: { user: adminUser } } = await supabase.auth.getUser();
 
   if (!adminUser) {
     return { success: false, message: "Not authenticated as an admin." };
   }
 
-  const parsed = schema.safeParse(values);
+  // 2. Validate the incoming form data.
+  const parsed = formSchema.safeParse(values);
 
   if (!parsed.success) {
     return {
@@ -44,7 +47,9 @@ export async function createStaffMember(
 
   const { email, fullName, role, password } = parsed.data;
   
-  // Create the admin client directly inside the function to ensure env vars are loaded.
+  // 3. Create a temporary Supabase Admin Client.
+  // This is the key step. This client uses the service_role key and has elevated privileges.
+  // It MUST be created and used only within this secure server-side function.
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -52,7 +57,7 @@ export async function createStaffMember(
     console.error("Server configuration error: Supabase URL or Service Role Key is missing.");
     return { 
       success: false, 
-      message: "Server configuration error: Supabase URL or Service Role Key is missing. Please contact support." 
+      message: "Server configuration error. Please contact support." 
     };
   }
 
@@ -63,23 +68,30 @@ export async function createStaffMember(
     }
   });
 
-  // Step 1: Create the user in Auth using the Admin Client
+  // 4. Create the new user in Supabase Auth.
   const { data: authData, error: authError } = await adminClient.auth.admin.createUser({
     email,
     password: password,
-    email_confirm: true, // Auto-confirm the email for immediate login
+    email_confirm: true, // Auto-confirm email for immediate access.
+    user_metadata: {
+        full_name: fullName,
+    }
   });
 
   if (authError) {
-    console.error("Auth error:", authError);
-    return { success: false, message: `Failed to create auth user: ${authError.message}` };
+    console.error("Auth error creating staff member:", authError);
+    // Provide a more user-friendly error message
+    if (authError.message.includes('duplicate key value')) {
+      return { success: false, message: `A user with the email ${email} already exists.` };
+    }
+    return { success: false, message: `Failed to create user: ${authError.message}` };
   }
 
   if (!authData.user) {
-    return { success: false, message: "Could not create user in Auth." };
+    return { success: false, message: "Could not create user in authentication system." };
   }
   
-  // Step 2: Insert the profile with the manager's ID
+  // 5. Create the corresponding profile in the 'profiles' table.
   const { error: profileError } = await adminClient
     .from('profiles')
     .insert({
@@ -87,19 +99,20 @@ export async function createStaffMember(
         full_name: fullName,
         email: email,
         role: role,
-        manager_id: adminUser.id,
-        status: 'active' // Staff are active by default
+        manager_id: adminUser.id, // Link this staff to the logged-in admin.
+        status: 'active'
     });
   
   if (profileError) {
-    console.error("Profile insert error:", profileError);
-    // If profile insert fails, clean up the created auth user
+    console.error("Profile creation error:", profileError);
+    // If creating the profile fails, we must delete the auth user to prevent orphaned users.
     await adminClient.auth.admin.deleteUser(authData.user.id);
-    return { success: false, message: `Failed to create profile: ${profileError.message}` };
+    return { success: false, message: `Failed to create user profile: ${profileError.message}` };
   }
 
+  // 6. Success!
   return {
     success: true,
-    message: `Staff member created successfully.`,
+    message: `Staff member ${fullName} created successfully.`,
   };
 }
