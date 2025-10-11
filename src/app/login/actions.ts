@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { adminClient } from "@/lib/supabase/admin";
 
 type State = {
   status: "error" | "success" | "rejected";
@@ -33,7 +34,7 @@ export async function login(_: any, formData: FormData): Promise<State> {
     return { status: "error", message: "Invalid credentials" };
   }
   
-  const { data: profile, error: profileError } = await supabase
+  const { data: profile, error: profileError } = await adminClient
     .from("profiles")
     .select("role, status")
     .eq("id", authData.user.id)
@@ -56,8 +57,6 @@ export async function login(_: any, formData: FormData): Promise<State> {
     case "admin":
       redirect("/admin-dashboard");
     case "staff":
-    case "cashier":
-    case "stock_manager":
       await supabase.auth.signOut();
       return { status: "error", message: "Staff must use the Staff Login page." };
     default:

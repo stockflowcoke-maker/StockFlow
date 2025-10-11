@@ -32,11 +32,11 @@ import {
 import { type StaffProfile } from '@/app/admin-dashboard/staff/staff-table';
 import { useEffect } from 'react';
 
-// Simplified schema for the invitation flow (passwords are removed)
+// Simplified schema for the invitation flow
 const formSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
-  role: z.enum(['cashier', 'stock_manager']),
+  role: z.enum(['staff']), // Only one role for now
 });
 
 
@@ -55,7 +55,7 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
     defaultValues: {
       fullName: '',
       email: '',
-      role: 'cashier',
+      role: 'staff',
     },
   });
 
@@ -66,13 +66,13 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
           fullName: staffMember.full_name || '',
           email: staffMember.email || '',
           // @ts-ignore
-          role: staffMember.role || 'cashier',
+          role: staffMember.role || 'staff',
         });
       } else {
         form.reset({
           fullName: '',
           email: '',
-          role: 'cashier',
+          role: 'staff',
         });
       }
     }
@@ -127,15 +127,14 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Role</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a role" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="cashier">Cashier</SelectItem>
-                      <SelectItem value="stock_manager">Stock Manager</SelectItem>
+                      <SelectItem value="staff">Staff</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />

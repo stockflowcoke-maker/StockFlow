@@ -63,8 +63,7 @@ export async function staffLogin(
   }
 
   // 3. Security checks for the staff member
-  const isStaff = profile.role === 'staff' || profile.role === 'cashier' || profile.role === 'stock_manager';
-  if (!isStaff || profile.status !== 'active') {
+  if (profile.role !== 'staff' || profile.status !== 'active') {
     await supabase.auth.signOut();
     return {
         status: "error",
