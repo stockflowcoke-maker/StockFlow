@@ -9,6 +9,12 @@ import { useToast } from '@/hooks/use-toast';
 import { StaffForm } from '@/components/staff/staff-form';
 import { type StaffFormValues } from '@/components/staff/staff-form';
 import { Badge } from '@/components/ui/badge';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 export default function StaffPage() {
     const [staff, setStaff] = useState<StaffProfile[]>([]);
@@ -99,10 +105,19 @@ export default function StaffPage() {
                     <p className="text-muted-foreground">Manage your staff members.</p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Button disabled>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Add Staff
-                    </Button>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                           <Button disabled>
+                              <PlusCircle className="mr-2 h-4 w-4" />
+                              Add Staff
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>This feature is not yet available.</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                     <Badge variant="outline">Coming Soon</Badge>
                 </div>
             </div>

@@ -32,15 +32,11 @@ import {
 import { type StaffProfile } from '@/app/admin-dashboard/staff/staff-table';
 import { useEffect } from 'react';
 
+// Simplified schema for the invitation flow (passwords are removed)
 const formSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
   role: z.enum(['cashier', 'stock_manager']),
-  password: z.string().min(6, 'Password must be at least 6 characters.'),
-  confirmPassword: z.string(),
-}).refine(data => data.password === data.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
 });
 
 
@@ -60,8 +56,6 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
       fullName: '',
       email: '',
       role: 'cashier',
-      password: '',
-      confirmPassword: '',
     },
   });
 
@@ -73,16 +67,12 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
           email: staffMember.email || '',
           // @ts-ignore
           role: staffMember.role || 'cashier',
-          password: '',
-          confirmPassword: '',
         });
       } else {
         form.reset({
           fullName: '',
           email: '',
           role: 'cashier',
-          password: '',
-          confirmPassword: '',
         });
       }
     }
@@ -100,7 +90,7 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
         <DialogHeader>
           <DialogTitle>{staffMember ? 'Edit Staff Member' : 'Add New Staff Member'}</DialogTitle>
           <DialogDescription>
-            {isEditMode ? "Update the details for this staff member." : "Create credentials for a new staff member to access the system."}
+            {isEditMode ? "Update the details for this staff member." : "Invite a new staff member to join your business."}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -112,7 +102,7 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Jane Doe" {...field} />
+                    <Input placeholder="e.g. Jane Doe" {...field} disabled={isEditMode} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -152,41 +142,10 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
                 </FormItem>
               )}
             />
-            {!isEditMode && (
-                <>
-                 <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Password</FormLabel>
-                        <FormControl>
-                            <Input type="password" placeholder="Create a strong password" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                <FormField
-                    control={form.control}
-                    name="confirmPassword"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Confirm Password</FormLabel>
-                        <FormControl>
-                            <Input type="password" placeholder="Confirm the password" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                 />
-                </>
-            )}
-
-
+            
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button type="submit">Save Staff Member</Button>
+              <Button type="submit">{isEditMode ? 'Save Changes' : 'Send Invitation'}</Button>
             </DialogFooter>
           </form>
         </Form>
