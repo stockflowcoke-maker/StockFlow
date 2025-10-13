@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 type State = {
   status: "error" | "success";
@@ -23,23 +24,21 @@ export async function forgotPasswordAction(_: any, formData: FormData): Promise<
   const { email } = parsed.data;
   const supabase = createServerActionClient({ cookies });
 
-  // Use the public URL from environment variables for the redirect path.
-  const redirectTo = `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`;
-
+  // This will send a six-digit OTP to the user's email.
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo,
+    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
   });
+
 
   if (error) {
     console.error("Forgot Password Error:", error.message);
     return {
       status: "error",
-      message: "Could not send password reset link. Please try again.",
+      message: "Could not send password reset OTP. Please try again.",
     };
   }
 
-  return {
-    status: "success",
-    message: "Password reset link sent! Please check your email inbox.",
-  };
+  // Redirect to the reset page where the user will enter the OTP.
+  // We pass the email in the query params to use on the reset page.
+  redirect(`/reset-password?email=${encodeURIComponent(email)}`);
 }

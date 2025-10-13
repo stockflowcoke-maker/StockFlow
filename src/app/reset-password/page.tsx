@@ -24,7 +24,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" className="w-full" disabled={pending}>
-      {pending ? <Loader2 className="animate-spin" /> : "Reset Password"}
+      {pending ? <Loader2 className="animate-spin" /> : "Verify & Reset Password"}
     </Button>
   );
 }
@@ -57,20 +57,20 @@ function StatusAlert({
 function ResetPasswordForm() {
   const [state, formAction] = useActionState(resetPasswordAction, null);
   const searchParams = useSearchParams();
-  const code = searchParams.get("code");
+  const email = searchParams.get("email");
 
-  if (!code) {
+  if (!email) {
     return (
        <Card className="w-full max-w-md shadow-lg">
             <CardHeader className="text-center">
-                <CardTitle className="text-destructive">Invalid Link</CardTitle>
+                <CardTitle className="text-destructive">Something went wrong</CardTitle>
                 <CardDescription>
-                    The password reset link is missing or invalid. Please request a new one.
+                    No email was provided. Please start the password reset process again.
                 </CardDescription>
             </CardHeader>
             <CardFooter className="flex justify-center">
                 <Button asChild>
-                    <Link href="/forgot-password">Request New Link</Link>
+                    <Link href="/forgot-password">Request New OTP</Link>
                 </Button>
             </CardFooter>
        </Card>
@@ -81,8 +81,11 @@ function ResetPasswordForm() {
      return (
        <Card className="w-full max-w-md shadow-lg">
             <CardHeader className="text-center">
-                <CardTitle className="text-green-700">Password Reset Successfully</CardTitle>
-                <CardDescription>
+                 <div className="mx-auto h-12 w-12 text-green-600">
+                    <CheckCircle className="h-12 w-12" />
+                </div>
+                <CardTitle className="mt-4 text-2xl font-headline tracking-tight text-green-700">Password Reset Successfully</CardTitle>
+                <CardDescription className="mt-2 text-sm">
                     You can now log in with your new password.
                 </CardDescription>
             </CardHeader>
@@ -102,16 +105,27 @@ function ResetPasswordForm() {
             <div className="mx-auto h-12 w-12 text-primary">
                 <Package className="h-12 w-12" />
             </div>
-          <CardTitle className="mt-6 text-2xl font-headline tracking-tight">Create a New Password</CardTitle>
+          <CardTitle className="mt-6 text-2xl font-headline tracking-tight">Check Your Email</CardTitle>
           <CardDescription className="mt-2 text-sm">
-            Enter a strong, new password for your account.
+            We've sent a 6-digit code to {email}. Enter it below to reset your password.
           </CardDescription>
         </CardHeader>
         <form action={formAction}>
           <CardContent className="space-y-6">
-            <input type="hidden" name="code" value={code} />
+            <input type="hidden" name="email" value={email} />
             {state?.status === 'error' && <StatusAlert status={state.status} message={state.message} />}
 
+            <div className="space-y-2">
+              <Label htmlFor="token">One-Time Password (OTP)</Label>
+              <Input
+                id="token"
+                name="token"
+                type="text"
+                placeholder="123456"
+                required
+              />
+            </div>
+            <hr />
             <div className="space-y-2">
               <Label htmlFor="password">New Password</Label>
               <Input
@@ -136,6 +150,11 @@ function ResetPasswordForm() {
               <SubmitButton />
             </div>
           </CardContent>
+           <CardFooter className="flex justify-center text-sm">
+              <Link href="/forgot-password" className="font-semibold text-primary hover:underline">
+                Request a new code
+              </Link>
+          </CardFooter>
         </form>
       </Card>
   )
