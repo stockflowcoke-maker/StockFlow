@@ -57,7 +57,7 @@ export function LoginForm() {
   const [state, formAction] = useActionState(login, null);
 
   return (
-    <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8 bg-muted/40">
+    <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8">
         <Card className="w-full max-w-md shadow-lg">
           <CardHeader className="text-center">
             <div className="mx-auto h-12 w-12 text-primary">

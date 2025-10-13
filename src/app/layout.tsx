@@ -1,3 +1,4 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
@@ -37,22 +38,13 @@ export default function RootLayout({
     || (children as React.ReactElement)?.props?.childProp?.segment === 'staff-login';
 
 
-  if (isDashboard) {
-    return (
-       <html lang="en" className={`${inter.variable} ${poppins.variable} h-full scroll-smooth`}>
-        <body className="font-body antialiased h-full bg-background">
-          {children}
-          <Toaster />
-        </body>
-      </html>
-    )
-  }
-
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable} h-full scroll-smooth`}>
-      <body className="font-body antialiased h-full bg-background">
-        <Header />
-        {children}
+      <body className="font-body antialiased h-full bg-background flex flex-col">
+        {!isDashboard && <Header />}
+        <main className="flex-1">
+            {children}
+        </main>
         <Toaster />
       </body>
     </html>

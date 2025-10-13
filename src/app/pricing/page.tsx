@@ -20,7 +20,7 @@ const includedFeatures = [
 export default function PricingPage() {
     return (
         <div className="flex flex-col min-h-screen bg-muted/40">
-             <main className="flex-1 py-20 md:py-32">
+             <div className="flex-1 py-20 md:py-32">
                 <div className="container px-4 md:px-6 text-center">
                     <div className="max-w-2xl mx-auto">
                         <h1 className="text-4xl font-extrabold tracking-tighter sm:text-5xl md:text-6xl font-headline">
@@ -65,7 +65,7 @@ export default function PricingPage() {
                         Have questions? Contact our support team.
                     </p>
                 </div>
-             </main>
+             </div>
               <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t bg-background">
                 <p className="text-xs text-muted-foreground">&copy; 2024 StockFlow. Powered by <a href="https://www.theeentity.co.ke/" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-primary">Thee Entity</a>.</p>
                 <nav className="sm:ml-auto flex gap-4 sm:gap-6">
