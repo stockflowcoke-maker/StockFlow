@@ -70,7 +70,7 @@ function ResetPasswordForm() {
             </CardHeader>
             <CardFooter className="flex justify-center">
                 <Button asChild>
-                    <Link href="/forgot-password">Request New OTP</Link>
+                    <Link href="/forgot-password">Request New Code</Link>
                 </Button>
             </CardFooter>
        </Card>

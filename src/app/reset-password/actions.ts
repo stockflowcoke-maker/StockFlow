@@ -60,3 +60,4 @@ export async function resetPasswordAction(_: any, formData: FormData): Promise<S
     message: 'Password updated successfully! You can now log in with your new password.'
   }
 }
+
