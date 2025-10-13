@@ -12,6 +12,7 @@ export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get('code')
   const next = requestUrl.searchParams.get('next')
+  const type = requestUrl.searchParams.get('type');
 
   const cookieStore = cookies();
   const supabase = createServerClient(
@@ -26,6 +27,11 @@ export async function GET(request: NextRequest) {
     if (error) {
       return NextResponse.redirect(`${requestUrl.origin}/login?error=Could not authenticate user: ${error.message}`);
     }
+  }
+
+  // If the type is 'signup', it's an email confirmation. Redirect to a success page.
+  if (type === 'signup') {
+    return NextResponse.redirect(`${requestUrl.origin}/auth/confirmed`);
   }
 
   // After code exchange or for a direct login, get the session
