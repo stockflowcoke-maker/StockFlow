@@ -31,6 +31,7 @@ export async function forgotPasswordAction(_: any, formData: FormData): Promise<
   });
 
   if (error) {
+    console.error("Forgot Password Error:", error.message);
     return {
       status: "error",
       message: "Could not send password reset link. Please try again.",
