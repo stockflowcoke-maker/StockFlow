@@ -31,12 +31,13 @@ import {
 } from "@/components/ui/select"
 import { type StaffProfile } from '@/app/admin-dashboard/staff/staff-table';
 import { useEffect } from 'react';
+import { useFormStatus } from 'react-dom';
+import { Loader2 } from 'lucide-react';
 
-// Simplified schema for the invitation flow
 const formSchema = z.object({
   fullName: z.string().min(2, 'Full name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
-  role: z.enum(['staff']), // Only one role for now
+  role: z.enum(['staff', 'cashier', 'stock_manager']),
 });
 
 
@@ -48,6 +49,16 @@ type StaffFormProps = {
   onSave: (values: StaffFormValues) => void;
   staffMember: StaffProfile | null;
 };
+
+function SubmitButton({ isEditMode }: { isEditMode: boolean }) {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" disabled={pending}>
+            {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isEditMode ? 'Save Changes' : 'Send Invitation'}
+        </Button>
+    );
+}
 
 export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFormProps) {
   const form = useForm<StaffFormValues>({
@@ -65,8 +76,7 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
         form.reset({
           fullName: staffMember.full_name || '',
           email: staffMember.email || '',
-          // @ts-ignore
-          role: staffMember.role || 'staff',
+          role: staffMember.role as StaffFormValues['role'] || 'staff',
         });
       } else {
         form.reset({
@@ -88,9 +98,9 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>{staffMember ? 'Edit Staff Member' : 'Add New Staff Member'}</DialogTitle>
+          <DialogTitle>{staffMember ? 'Edit Staff Member' : 'Invite New Staff'}</DialogTitle>
           <DialogDescription>
-            {isEditMode ? "Update the details for this staff member." : "Invite a new staff member to join your business."}
+            {isEditMode ? "Update the role for this staff member." : "An invitation link will be sent to their email."}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -127,14 +137,16 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Role</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a role" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="staff">Staff</SelectItem>
+                      <SelectItem value="staff">General Staff</SelectItem>
+                      <SelectItem value="cashier">Cashier</SelectItem>
+                      <SelectItem value="stock_manager">Stock Manager</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -144,7 +156,7 @@ export function StaffForm({ isOpen, onOpenChange, onSave, staffMember }: StaffFo
             
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button type="submit">{isEditMode ? 'Save Changes' : 'Send Invitation'}</Button>
+              <SubmitButton isEditMode={isEditMode} />
             </DialogFooter>
           </form>
         </Form>

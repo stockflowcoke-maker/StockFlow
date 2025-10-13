@@ -62,6 +62,8 @@ export async function login(_: any, formData: FormData): Promise<State> {
     case "admin":
       redirect("/admin-dashboard");
     case "staff":
+    case "cashier":
+    case "stock_manager":
        await supabase.auth.signOut();
        return { status: "error", message: "Staff must use the Staff Login page." };
     default:

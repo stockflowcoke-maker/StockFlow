@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -8,13 +9,8 @@ import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { StaffForm } from '@/components/staff/staff-form';
 import { type StaffFormValues } from '@/components/staff/staff-form';
-import { Badge } from '@/components/ui/badge';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { createStaffInvitation } from './actions';
+
 
 export default function StaffPage() {
     const [staff, setStaff] = useState<StaffProfile[]>([]);
@@ -50,6 +46,11 @@ export default function StaffPage() {
         fetchStaff();
     }, [fetchStaff]);
 
+    const handleAddNew = () => {
+        setEditingStaff(null);
+        setIsFormOpen(true);
+    };
+
     const handleEdit = (staffMember: StaffProfile) => {
         setEditingStaff(staffMember);
         setIsFormOpen(true);
@@ -70,25 +71,29 @@ export default function StaffPage() {
     };
 
     const handleFormSave = async (values: StaffFormValues) => {
-        // We only handle creation for now. Edit is more complex.
         if (editingStaff) {
-             toast({
-                title: "Editing Not Implemented",
-                description: "You can update the role. Other edits are coming soon.",
-            });
+             // Logic for updating staff roles
             const { error } = await supabase.from('profiles').update({ role: values.role }).eq('id', editingStaff.id);
             if (error) {
-                 toast({ variant: 'destructive', title: 'Error', description: error.message });
+                 toast({ variant: 'destructive', title: 'Error updating role', description: error.message });
             } else {
-                 toast({ title: 'Success', description: 'Role updated.' });
+                 toast({ title: 'Success', description: 'Staff role updated.' });
                  setIsFormOpen(false);
                  setEditingStaff(null);
                  fetchStaff();
             }
-            return;
+        } else {
+            // Logic for inviting a new staff member
+            const result = await createStaffInvitation(values);
+            toast({
+                title: result.success ? 'Success' : 'Error',
+                description: result.message,
+                variant: result.success ? 'default' : 'destructive',
+            });
+            if (result.success) {
+                setIsFormOpen(false);
+            }
         }
-
-        toast({ variant: 'destructive', title: 'Feature Not Available', description: 'Adding new staff members is currently disabled.' });
     };
     
     return (
@@ -102,24 +107,12 @@ export default function StaffPage() {
             <div className="flex justify-between items-center">
                 <div>
                     <h1 className="text-2xl font-bold">Staff Management</h1>
-                    <p className="text-muted-foreground">Manage your staff members.</p>
+                    <p className="text-muted-foreground">Invite and manage your staff members.</p>
                 </div>
-                <div className="flex items-center gap-2">
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                           <Button disabled>
-                              <PlusCircle className="mr-2 h-4 w-4" />
-                              Add Staff
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>This feature is not yet available.</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                    <Badge variant="outline">Coming Soon</Badge>
-                </div>
+                <Button onClick={handleAddNew}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Staff
+                </Button>
             </div>
             <StaffTable 
                 data={staff} 

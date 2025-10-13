@@ -20,7 +20,7 @@ export default async function StaffDashboardLayout({
   
   const { data: staffProfile, error: staffError } = await supabase
     .from('profiles')
-    .select('manager_id, role, status')
+    .select('*')
     .eq('id', user.id)
     .single();
 

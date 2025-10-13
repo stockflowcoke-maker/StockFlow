@@ -348,5 +348,3 @@ export type Enums<
 
 export type Profile = Tables<'profiles'>;
 export type Product = Tables<'products'>;
-
-    
