@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { Inter, Poppins } from 'next/font/google';
+import { Header } from './header';
 
 
 const inter = Inter({
@@ -50,6 +51,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable} h-full scroll-smooth`}>
       <body className="font-body antialiased h-full bg-background">
+        <Header />
         {children}
         <Toaster />
       </body>
