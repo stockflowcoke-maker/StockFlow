@@ -53,10 +53,13 @@ export async function GET(request: NextRequest) {
                 return NextResponse.redirect(`${requestUrl.origin}/admin-dashboard`);
             case 'super_admin':
                 return NextResponse.redirect(`${requestUrl.origin}/super-admin-dashboard`);
+            case 'staff':
+            case 'cashier':
+            case 'stock_manager':
+                return NextResponse.redirect(`${requestUrl.origin}/staff-dashboard`);
             default:
-                // Redirect staff or other roles to the main login with an error, as they should use a different login portal.
                 await supabase.auth.signOut();
-                return NextResponse.redirect(`${requestUrl.origin}/login?error=Unsupported role for this login method. Please use the Staff Login.`);
+                return NextResponse.redirect(`${requestUrl.origin}/login?error=Unsupported role for this login method.`);
         }
     }
   }
