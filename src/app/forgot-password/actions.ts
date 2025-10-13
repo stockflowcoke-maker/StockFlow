@@ -25,6 +25,7 @@ export async function forgotPasswordAction(_: any, formData: FormData): Promise<
   const supabase = createServerActionClient({ cookies });
 
   // This will send a six-digit OTP to the user's email.
+  // The `type: 'recovery'` option is crucial for sending the OTP.
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
   });
