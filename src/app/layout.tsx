@@ -30,15 +30,18 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const isDashboard = (children as React.ReactElement)?.props?.childProp?.segment === 'admin-dashboard' 
-    || (children as React.ReactElement)?.props?.childProp?.segment === 'staff-dashboard'
-    || (children as React.ReactElement)?.props?.childProp?.segment === 'super-admin-dashboard'
-    || (children as React.ReactElement)?.props?.childProp?.segment === '(auth)';
-
+  // A helper to determine if the current route is within a dashboard or auth flow.
+  // This is a bit of a workaround for Next.js layout structures.
+  const isSpecialRoute = (children as React.ReactElement)?.props?.childProp?.segment?.startsWith('(') ||
+    ['admin-dashboard', 'staff-dashboard', 'super-admin-dashboard'].includes(
+      (children as React.ReactElement)?.props?.childProp?.segment
+    );
+  
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable} h-full scroll-smooth`}>
       <body className="font-body antialiased h-full bg-background flex flex-col">
-        {!isDashboard && <Header />}
+        {/* Only show the main marketing header if it's NOT a special route */}
+        {!isSpecialRoute && <Header />}
         <main className="flex-1 flex flex-col">
             {children}
         </main>
