@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useFormStatus } from "react-dom";
 import { signupAction } from "@/app/signup/actions";
 import {
   Card,
@@ -14,11 +15,18 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package } from "lucide-react";
+import { Package, Loader2 } from "lucide-react";
+
+function SignupButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" className="w-full" disabled={pending}>
+      {pending ? <Loader2 className="animate-spin" /> : "Create Account"}
+    </Button>
+  );
+}
 
 export default function SignupForm() {
-  // This is a simplified form that uses a standard form action.
-  // It removes the useActionState and useEffect hooks that were causing conflicts.
   return (
     <Card className="w-full max-w-md shadow-lg">
       <CardHeader className="text-center">
@@ -44,7 +52,7 @@ export default function SignupForm() {
             </div>
              <div className="space-y-2">
                 <Label htmlFor="phoneNumber">Phone Number</Label>
-                <Input id="phoneNumber" name="phoneNumber" type="tel" placeholder="+1 234 567 890" required />
+                <Input id="phoneNumber" name="phoneNumber" type="tel" placeholder="+254 712 345 678" required />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
@@ -54,7 +62,7 @@ export default function SignupForm() {
                 <Label htmlFor="password">Password</Label>
                 <Input id="password" name="password" type="password" placeholder="••••••••" required />
             </div>
-            <Button type="submit" className="w-full">Create Account</Button>
+            <SignupButton />
         </CardContent>
         <CardFooter>
             <p className="text-center text-sm text-muted-foreground w-full">

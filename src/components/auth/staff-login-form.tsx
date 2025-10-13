@@ -16,14 +16,14 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, AlertCircle } from "lucide-react";
+import { Package, AlertCircle, Loader2 } from "lucide-react";
 import { Separator } from "../ui/separator";
 
 function LoginButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full" aria-disabled={pending}>
-      {pending ? "Logging in..." : "Login"}
+    <Button type="submit" className="w-full" disabled={pending}>
+      {pending ? <Loader2 className="animate-spin" /> : "Login"}
     </Button>
   );
 }
