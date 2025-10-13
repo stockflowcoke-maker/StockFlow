@@ -119,6 +119,11 @@ export function LoginForm() {
                 Register Your Business
               </Link>
             </p>
+            <p className="text-muted-foreground pt-2">
+               <Link href="/" className="font-semibold text-primary hover:underline">
+                Back to Home
+              </Link>
+            </p>
           </CardFooter>
         </Card>
     </div>
