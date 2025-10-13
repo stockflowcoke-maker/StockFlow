@@ -66,7 +66,7 @@ export default function UpdatePasswordPage() {
                       </div>
                       <CardTitle className="mt-4 text-2xl font-headline tracking-tight text-green-700">Password Updated</CardTitle>
                       <CardDescription className="mt-2 text-sm">
-                          Your password has been changed successfully.
+                          {state.message}
                       </CardDescription>
                   </CardHeader>
                   <CardFooter className="flex justify-center">
@@ -84,7 +84,9 @@ export default function UpdatePasswordPage() {
             <Card className="w-full max-w-md shadow-lg">
                 <CardHeader>
                     <CardTitle>Set a New Password</CardTitle>
-                    <CardDescription>Please enter and confirm your new password.</CardDescription>
+                    <CardDescription>
+                        You have been authenticated. Please enter and confirm your new password below.
+                    </CardDescription>
                 </CardHeader>
                  <form action={formAction}>
                     <CardContent className="space-y-4">

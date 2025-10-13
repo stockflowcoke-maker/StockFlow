@@ -80,6 +80,7 @@ export default function ForgotPasswordPage() {
                 autoComplete="email"
                 placeholder="you@example.com"
                 required
+                disabled={state?.status === 'success'}
               />
             </div>
             <div>

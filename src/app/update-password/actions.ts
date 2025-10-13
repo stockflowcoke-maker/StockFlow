@@ -30,8 +30,11 @@ export async function updatePasswordAction(_: any, formData: FormData): Promise<
   const { password } = parsed.data;
   const supabase = createServerActionClient({ cookies });
 
-  // The user should already be in an authenticated state from the OTP verification.
-  // We can now update their password.
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+      return { status: "error", message: "You are not authenticated to perform this action. Please start the password reset process again." };
+  }
+
   const { error } = await supabase.auth.updateUser({
     password: password,
   });
@@ -45,6 +48,6 @@ export async function updatePasswordAction(_: any, formData: FormData): Promise<
   
   return {
     status: 'success',
-    message: 'Password updated successfully! You can now log in with your new password.'
+    message: 'Password updated successfully! You will be redirected to the login page.'
   }
 }
