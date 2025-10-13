@@ -65,6 +65,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // Fallback for any other case
-  return NextResponse.redirect(`${requestUrl.origin}/login?error=Invalid authentication flow.`);
+  // Fallback for any other case, like an invalid code
+  return NextResponse.redirect(`${requestUrl.origin}/login?error=Invalid authentication flow or expired link.`);
 }
