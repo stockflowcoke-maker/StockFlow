@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, Loader2, AlertCircle } from "lucide-react";
+import { Package, Loader2, AlertCircle, CheckCircle } from "lucide-react";
 
 function SignupButton() {
   const { pending } = useFormStatus();
@@ -29,16 +29,25 @@ function SignupButton() {
 
 function StatusAlert({
   message,
+  status,
 }: {
   message: string | null;
+  status: "error" | "success" | null;
 }) {
-  if (!message) return null;
+  if (!message || !status) return null;
+
+  const isError = status === 'error';
+  const isSuccess = status === 'success';
 
   return (
     <div
-      className="flex items-start space-x-3 rounded-lg border bg-destructive/10 border-destructive/20 text-destructive p-4 text-sm"
+      className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${
+        isError ? "bg-destructive/10 border-destructive/20 text-destructive" 
+                : "bg-green-100 border-green-200 text-green-800"
+      }`}
     >
-      <AlertCircle className="h-5 w-5 flex-shrink-0" />
+      {isError && <AlertCircle className="h-5 w-5 flex-shrink-0" />}
+      {isSuccess && <CheckCircle className="h-5 w-5 flex-shrink-0" />}
       <div className="flex-1 space-y-1">
         <p className="font-medium">{message}</p>
       </div>
@@ -46,8 +55,30 @@ function StatusAlert({
   );
 }
 
-export default function SignupForm() {
+export default function SignupForm({ successMessage }: { successMessage?: string | null }) {
   const [state, formAction] = useActionState(signupAction, null);
+
+  // If the form submission was successful, show the success state
+  if (state?.status === 'success') {
+     return (
+        <Card className="w-full max-w-md shadow-lg">
+           <CardHeader className="text-center">
+              <div className="mx-auto h-12 w-12 text-green-600">
+                  <CheckCircle className="h-12 w-12" />
+              </div>
+              <CardTitle className="mt-4 text-2xl font-headline tracking-tight text-green-700">Check Your Email</CardTitle>
+              <CardDescription className="mt-2 text-sm">
+                  {state.message}
+              </CardDescription>
+          </CardHeader>
+           <CardFooter className="flex justify-center">
+                <Button asChild variant="outline">
+                    <Link href="/login">Back to Login</Link>
+                </Button>
+            </CardFooter>
+        </Card>
+     )
+  }
 
   return (
     <Card className="w-full max-w-md shadow-lg">
@@ -64,7 +95,7 @@ export default function SignupForm() {
       </CardHeader>
       <form action={formAction}>
         <CardContent className="space-y-4">
-            {state?.status === 'error' && <StatusAlert message={state.message} />}
+            {state?.status === 'error' && <StatusAlert status={state.status} message={state.message} />}
             <div className="space-y-2">
                 <Label htmlFor="fullName">Full Name</Label>
                 <Input id="fullName" name="fullName" placeholder="John Doe" required />

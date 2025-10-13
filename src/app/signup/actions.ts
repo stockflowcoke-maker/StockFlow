@@ -35,21 +35,23 @@ export async function signupAction(
   const supabase = createServerActionClient({ cookies });
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
-  // Use the standard signUp method which uses the public anon key.
-  // This is the correct and secure way to handle user registration.
+  // This is the correct and secure way to handle user registration with email confirmation.
   const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
     email,
     password,
     options: {
+      // This metadata is used by the handle_new_user trigger in the database
+      // to create the corresponding 'profiles' entry.
       data: {
-        // This metadata is used by the handle_new_user trigger in the database
-        // to create the corresponding 'profiles' entry.
         full_name: fullName,
         business_name: businessName,
         phone_number: phoneNumber,
         role: 'admin',
-        status: 'active' // User is active immediately since email confirmation is off
-      }
+        status: 'pending' // Status is pending until email is confirmed.
+      },
+      // This is the crucial fix: It tells Supabase where to redirect the user
+      // AFTER they click the confirmation link in their email.
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`
     }
   });
 
@@ -62,7 +64,9 @@ export async function signupAction(
     return { status: 'error', message: 'Account created, but could not retrieve user details. Please try logging in.' };
   }
   
-  // After a successful sign-up, the user is already logged in by Supabase.
-  // We can directly redirect them to their dashboard.
-  redirect("/admin-dashboard");
+  // After a successful sign-up, show a success message prompting the user to check their email.
+  return {
+    status: 'success',
+    message: 'Account created! Please check your email to confirm your sign-up.'
+  }
 }

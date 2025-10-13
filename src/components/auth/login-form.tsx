@@ -16,9 +16,12 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, AlertCircle, Loader2 } from "lucide-react";
+import { Package, AlertCircle, Loader2, CheckCircle } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { createClient } from "@/lib/supabase/client";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+
 
 function LoginButton() {
   const { pending } = useFormStatus();
@@ -57,14 +60,18 @@ function StatusAlert({
   if (!status || !message) return null;
 
   const isError = status === "error" || status === "rejected";
+  const isSuccess = status === "success";
 
   return (
     <div
       className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${
         isError ? "bg-destructive/10 border-destructive/20 text-destructive" : ""
+      } ${
+        isSuccess ? "bg-green-100 border-green-200 text-green-800" : ""
       }`}
     >
-      <AlertCircle className="h-5 w-5 flex-shrink-0" />
+      {isError && <AlertCircle className="h-5 w-5 flex-shrink-0" />}
+      {isSuccess && <CheckCircle className="h-5 w-5 flex-shrink-0" />}
       <div className="flex-1 space-y-1">
         <p className="font-medium">{message}</p>
       </div>
@@ -72,8 +79,12 @@ function StatusAlert({
   );
 }
 
-export function LoginForm() {
+function LoginFormContent() {
   const [state, formAction] = useActionState(login, null);
+  const searchParams = useSearchParams();
+  const confirmationMessage = searchParams.get('message');
+  const errorMessage = searchParams.get('error');
+
 
   return (
     <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8">
@@ -92,6 +103,8 @@ export function LoginForm() {
 
           <form action={formAction}>
             <CardContent className="space-y-4">
+              {confirmationMessage && <StatusAlert status="success" message={confirmationMessage} />}
+              {errorMessage && <StatusAlert status="error" message={errorMessage} />}
               {state && <StatusAlert status={state.status} message={state.message} />}
 
               <div className="space-y-2">
@@ -165,4 +178,12 @@ export function LoginForm() {
         </Card>
     </div>
   );
+}
+
+export function LoginForm() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <LoginFormContent />
+    </Suspense>
+  )
 }
