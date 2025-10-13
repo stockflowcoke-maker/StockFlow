@@ -3,8 +3,9 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, BarChart, Package, ShoppingCart } from 'lucide-react';
+import { ArrowRight, BarChart, Bot, Cloudy, Eye, Package, ShieldCheck, WifiOff } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function LandingPage() {
   return (
@@ -13,92 +14,194 @@ export default function LandingPage() {
         {/* Hero Section */}
         <section className="w-full py-20 md:py-32 lg:py-40 bg-gradient-to-br from-background to-muted/50">
           <div className="container px-4 md:px-6 text-center">
-            <div className="max-w-3xl mx-auto">
+            <div className="max-w-4xl mx-auto">
+                <div className="inline-block rounded-lg bg-secondary/10 px-3 py-1 text-sm text-secondary-foreground font-semibold mb-4">
+                    The simplest way to manage your business is here.
+                </div>
               <h1 className="text-4xl font-extrabold tracking-tighter sm:text-5xl md:text-6xl font-headline">
-                The Smartest Way to Manage Your Inventory
+                Take Control of Your Shop, From Stock to Sales.
               </h1>
-              <p className="mt-4 text-lg text-muted-foreground md:text-xl">
-                StockFlow is a modern, AI-powered inventory management system designed to save you time, reduce waste, and increase your profits.
+              <p className="mt-4 text-lg text-muted-foreground md:text-xl max-w-2xl mx-auto">
+                StockFlow is a powerful, easy-to-use tool built for Kenyan businesses to track inventory, manage sales, and increase profits. It even works offline.
               </p>
-              <div className="mt-8 flex justify-center gap-4">
+              <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
                 <Button asChild size="lg">
-                  <Link href="/signup">Get Started for Free</Link>
+                  <Link href="/signup">Start Your 1-Month Free Trial</Link>
                 </Button>
                 <Button asChild size="lg" variant="outline">
-                  <Link href="/login">Login to Dashboard</Link>
+                  <Link href="/login">Login to Your Dashboard</Link>
                 </Button>
               </div>
+                <div className="mt-6 text-sm text-muted-foreground">
+                    Powered by <a href="https://www.theeentity.co.ke/" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-primary">Thee Entity</a>
+                </div>
             </div>
           </div>
         </section>
 
+        {/* How It Works Section */}
+        <section id="how-it-works" className="w-full py-12 md:py-24 lg:py-32 bg-background">
+            <div className="container px-4 md:px-6">
+                 <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
+                    <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">How It Works in 3 Simple Steps</h2>
+                    <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
+                        StockFlow is designed to be incredibly easy. Here’s how you get started.
+                    </p>
+                </div>
+
+                <div className="grid gap-12 md:grid-cols-3">
+                    {/* Step 1 */}
+                    <div className="flex flex-col items-center text-center">
+                        <div className="mb-4 rounded-full bg-primary text-primary-foreground h-12 w-12 flex items-center justify-center text-xl font-bold">1</div>
+                        <h3 className="text-2xl font-bold mb-2">Add Your Products</h3>
+                        <p className="text-muted-foreground mb-4">Quickly add all your items with their buying and selling prices. You can use a barcode scanner to make it even faster.</p>
+                        <Card className="overflow-hidden">
+                           <Image 
+                                data-ai-hint="dashboard screenshot"
+                                src="https://picsum.photos/seed/sf-step1/600/400"
+                                width={600}
+                                height={400}
+                                alt="Screenshot of adding a product in StockFlow"
+                                className="w-full"
+                           />
+                        </Card>
+                    </div>
+                     {/* Step 2 */}
+                    <div className="flex flex-col items-center text-center">
+                        <div className="mb-4 rounded-full bg-primary text-primary-foreground h-12 w-12 flex items-center justify-center text-xl font-bold">2</div>
+                        <h3 className="text-2xl font-bold mb-2">Record Your Sales</h3>
+                        <p className="text-muted-foreground mb-4">Use our simple Point of Sale (POS) screen to record sales. Stock levels update automatically with every sale.</p>
+                         <Card className="overflow-hidden">
+                           <Image 
+                                data-ai-hint="sales interface"
+                                src="https://picsum.photos/seed/sf-step2/600/400"
+                                width={600}
+                                height={400}
+                                alt="Screenshot of the Point of Sale interface"
+                                className="w-full"
+                           />
+                        </Card>
+                    </div>
+                     {/* Step 3 */}
+                    <div className="flex flex-col items-center text-center">
+                        <div className="mb-4 rounded-full bg-primary text-primary-foreground h-12 w-12 flex items-center justify-center text-xl font-bold">3</div>
+                        <h3 className="text-2xl font-bold mb-2">See Your Reports</h3>
+                        <p className="text-muted-foreground mb-4">Instantly see your daily sales, top-selling items, and profit reports on your dashboard. Make smarter business decisions.</p>
+                         <Card className="overflow-hidden">
+                           <Image 
+                                data-ai-hint="analytics dashboard"
+                                src="https://picsum.photos/seed/sf-step3/600/400"
+                                width={600}
+                                height={400}
+                                alt="Screenshot of the reports dashboard"
+                                className="w-full"
+                           />
+                        </Card>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         {/* Features Section */}
-        <section id="how-it-works" className="w-full py-12 md:py-24 lg:py-32">
+        <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-muted/50">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center">
               <div className="space-y-2">
                 <div className="inline-block rounded-lg bg-secondary/10 px-3 py-1 text-sm text-secondary-foreground font-semibold">
-                  How It Works
+                  Unique Features
                 </div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">A Better Workflow for Your Business</h2>
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Everything You Need to Grow Your Business</h2>
                 <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  From point-of-sale to reporting, StockFlow streamlines every aspect of your inventory management.
+                  StockFlow is packed with powerful features designed for the real-world needs of your business.
                 </p>
               </div>
             </div>
             <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-3 mt-12">
-              <Card>
-                <CardHeader className="flex flex-col items-center text-center">
-                  <div className="p-3 rounded-full bg-primary/10 mb-4">
-                     <ShoppingCart className="h-8 w-8 text-primary" />
+              <Card className="h-full">
+                <CardHeader className="flex flex-row items-start gap-4">
+                   <div className="p-3 rounded-full bg-primary/10">
+                     <Package className="h-6 w-6 text-primary" />
                   </div>
-                  <CardTitle>Point of Sale</CardTitle>
+                  <div>
+                    <CardTitle>Smart Inventory</CardTitle>
+                    <p className="text-sm text-muted-foreground">Get alerts when items are running low so you never miss a sale.</p>
+                  </div>
                 </CardHeader>
-                <CardContent className="text-center text-muted-foreground">
-                    <p>A fast and intuitive POS system that automatically updates your inventory with every transaction.</p>
-                </CardContent>
               </Card>
-               <Card>
-                <CardHeader className="flex flex-col items-center text-center">
-                  <div className="p-3 rounded-full bg-primary/10 mb-4">
-                     <Package className="h-8 w-8 text-primary" />
+               <Card className="h-full">
+                <CardHeader className="flex flex-row items-start gap-4">
+                  <div className="p-3 rounded-full bg-primary/10">
+                     <BarChart className="h-6 w-6 text-primary" />
                   </div>
-                  <CardTitle>Real-Time Tracking</CardTitle>
+                  <div>
+                    <CardTitle>Clear Reports</CardTitle>
+                    <p className="text-sm text-muted-foreground">Instantly see your daily profit, total sales, and best-selling products.</p>
+                  </div>
                 </CardHeader>
-                <CardContent className="text-center text-muted-foreground">
-                    <p>Know exactly what you have in stock at all times with automatic updates and low-stock alerts.</p>
-                </CardContent>
               </Card>
-               <Card>
-                <CardHeader className="flex flex-col items-center text-center">
-                   <div className="p-3 rounded-full bg-primary/10 mb-4">
-                     <BarChart className="h-8 w-8 text-primary" />
+               <Card className="h-full">
+                <CardHeader className="flex flex-row items-start gap-4">
+                   <div className="p-3 rounded-full bg-primary/10">
+                     <WifiOff className="h-6 w-6 text-primary" />
                   </div>
-                  <CardTitle>Powerful Reports</CardTitle>
+                  <div>
+                    <CardTitle>Works Offline</CardTitle>
+                    <p className="text-sm text-muted-foreground">Keep making sales even when the internet is down. Everything syncs when you're back online.</p>
+                  </div>
                 </CardHeader>
-                <CardContent className="text-center text-muted-foreground">
-                    <p>Gain insights into your sales trends, top products, and overall business performance.</p>
-                </CardContent>
+              </Card>
+              <Card className="h-full">
+                <CardHeader className="flex flex-row items-start gap-4">
+                   <div className="p-3 rounded-full bg-primary/10">
+                     <Eye className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle>Staff Accounts</CardTitle>
+                    <p className="text-sm text-muted-foreground">Create logins for your staff and control what they can see and do, helping reduce theft.</p>
+                  </div>
+                </CardHeader>
+              </Card>
+              <Card className="h-full">
+                <CardHeader className="flex flex-row items-start gap-4">
+                   <div className="p-3 rounded-full bg-primary/10">
+                     <Bot className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle>AI Business Helper</CardTitle>
+                    <p className="text-sm text-muted-foreground">Ask questions like "What are my top products?" and get instant answers from your AI assistant.</p>
+                  </div>
+                </CardHeader>
+              </Card>
+               <Card className="h-full">
+                <CardHeader className="flex flex-row items-start gap-4">
+                   <div className="p-3 rounded-full bg-primary/10">
+                     <Cloudy className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle>Safe Cloud Backup</CardTitle>
+                    <p className="text-sm text-muted-foreground">Your business data is safely and securely backed up to the cloud. Never worry about losing your records.</p>
+                  </div>
+                </CardHeader>
               </Card>
             </div>
           </div>
         </section>
 
         {/* CTA Section */}
-        <section id="pricing" className="w-full py-12 md:py-24 lg:py-32 bg-muted/50">
+        <section className="w-full py-12 md:py-24 lg:py-32">
           <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
             <div className="space-y-3">
               <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight font-headline">
-                Ready to Take Control of Your Stock?
+                Ready to Grow Your Business?
               </h2>
               <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Sign up today and see how StockFlow can transform your business. No credit card required.
+                Start your free one-month trial today. No credit card required. See for yourself how StockFlow can change your business.
               </p>
             </div>
             <div className="mx-auto w-full max-w-sm space-y-2">
               <Button asChild size="lg">
                 <Link href="/signup">
-                  Sign Up Now <ArrowRight className="ml-2 h-4 w-4" />
+                  Claim Your Free Month <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
             </div>
@@ -108,7 +211,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer id="contact" className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">&copy; 2024 StockFlow. All rights reserved.</p>
+        <p className="text-xs text-muted-foreground">&copy; 2024 StockFlow. Powered by <a href="https://www.theeentity.co.ke/" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-primary">Thee Entity</a>.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
           <Link href="#" className="text-xs hover:underline underline-offset-4">
             Terms of Service

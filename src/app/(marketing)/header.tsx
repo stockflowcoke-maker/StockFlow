@@ -11,9 +11,8 @@ import { cn } from '@/lib/utils';
 
 const navLinks = [
   { href: '/', label: 'Home' },
-  { href: '#how-it-works', label: 'How It Works' },
-  { href: '#pricing', label: 'Pricing' },
-  { href: '#contact', label: 'Contact' },
+  { href: '/#features', label: 'Features' },
+  { href: '/pricing', label: 'Pricing' },
 ];
 
 export function Header() {
@@ -65,7 +64,7 @@ export function Header() {
                         </nav>
                          <div className="flex flex-col gap-2 mt-4">
                             <Button asChild variant="outline"><Link href="/login">Login</Link></Button>
-                            <Button asChild className="bg-secondary hover:bg-secondary/90 text-secondary-foreground"><Link href="/signup">Sign Up</Link></Button>
+                            <Button asChild><Link href="/signup">Start Free Trial</Link></Button>
                         </div>
                     </div>
                 </SheetContent>
@@ -80,8 +79,8 @@ export function Header() {
               <Button asChild variant="ghost">
                 <Link href="/login">Login</Link>
               </Button>
-              <Button asChild className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
-                <Link href="/signup">Sign Up</Link>
+              <Button asChild>
+                <Link href="/signup">Start Free Trial</Link>
               </Button>
             </div>
           </>
