@@ -3,7 +3,6 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { adminClient } from "@/lib/supabase/admin";
 
 type State = {
   status: "error" | "success";
@@ -31,39 +30,38 @@ export async function signupAction(
     const errorMessage = parsed.error.errors.map(e => e.message).join(', ');
     return { status: "error", message: errorMessage };
   }
-
+  
+  const supabase = createClient();
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
-  // Use the ADMIN client to create the user. This allows us to set them as 'active' immediately.
-  const { data, error } = await adminClient.auth.admin.createUser({
+  // Use the standard signUp method which uses the public anon key.
+  // This is the correct and secure way to handle user registration.
+  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
     email,
     password,
-    email_confirm: true, // This marks the email as confirmed, allowing immediate login.
-    app_metadata: {
-        // This data is used by the database trigger to create the profile.
+    options: {
+      data: {
+        // This metadata is used by the handle_new_user trigger in the database
+        // to create the corresponding 'profiles' entry.
         full_name: fullName,
         business_name: businessName,
         phone_number: phoneNumber,
         role: 'admin',
-        status: 'active'
+        status: 'active' // User is active immediately since email confirmation is off
+      }
     }
   });
 
-  if (error) {
-    console.error("Signup Error:", error.message);
-    return { status: 'error', message: `Failed to create account: ${error.message}` };
+  if (signUpError) {
+    console.error("Signup Error:", signUpError.message);
+    return { status: 'error', message: `Failed to create account: ${signUpError.message}` };
   }
 
-  if (!data.user) {
-    return { status: 'error', message: 'Could not create user account.' };
+  if (!signUpData.user) {
+    return { status: 'error', message: 'Account created, but could not retrieve user details. Please try logging in.' };
   }
-
-  // On successful signup, sign the user in and redirect to the dashboard.
-  const supabase = createClient();
-  const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-  if (signInError) {
-      return { status: 'error', message: `Account created, but login failed: ${signInError.message}`};
-  }
-
+  
+  // After a successful sign-up, the user is already logged in by Supabase.
+  // We can directly redirect them to their dashboard.
   redirect("/admin-dashboard");
 }
