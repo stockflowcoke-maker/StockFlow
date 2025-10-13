@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -6,8 +5,35 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowRight, BarChart, Bot, Cloudy, Eye, Package, WifiOff } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useInView } from 'react-intersection-observer';
+import { useState, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+
+// Custom hook to replace react-intersection-observer
+const useInView = (options: IntersectionObserverInit = {}) => {
+  const [inView, setInView] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setInView(true);
+      }
+    }, options);
+
+    if (ref.current) {
+      observer.observe(ref.current);
+    }
+
+    return () => {
+      if (ref.current) {
+        observer.unobserve(ref.current);
+      }
+    };
+  }, [options]);
+
+  return { ref, inView };
+};
+
 
 export default function LandingPage() {
   const { ref: heroRef, inView: heroInView } = useInView({ triggerOnce: true, threshold: 0.1 });
