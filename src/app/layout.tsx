@@ -35,14 +35,16 @@ export default function RootLayout({
     || (children as React.ReactElement)?.props?.childProp?.segment === 'super-admin-dashboard'
     || (children as React.ReactElement)?.props?.childProp?.segment === 'login'
     || (children as React.ReactElement)?.props?.childProp?.segment === 'signup'
-    || (children as React.ReactElement)?.props?.childProp?.segment === 'staff-login';
+    || (children as React.ReactElement)?.props?.childProp?.segment === 'staff-login'
+    || (children as React.ReactElement)?.props?.childProp?.segment === 'forgot-password'
+    || (children as React.ReactElement)?.props?.childProp?.segment === 'reset-password';
 
 
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable} h-full scroll-smooth`}>
       <body className="font-body antialiased h-full bg-background flex flex-col">
         {!isDashboard && <Header />}
-        <main className="flex-1">
+        <main className="flex-1 flex flex-col">
             {children}
         </main>
         <Toaster />
