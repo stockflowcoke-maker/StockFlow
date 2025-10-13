@@ -23,10 +23,8 @@ export async function forgotPasswordAction(_: any, formData: FormData): Promise<
   const { email } = parsed.data;
   const supabase = createServerActionClient({ cookies });
 
-  // This will send a magic link. The link authenticates the user and then redirects
-  // to the /auth/callback route. The callback then forwards to the /update-password page.
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback?next=/update-password`,
+    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/update-password`,
   });
 
   if (error) {

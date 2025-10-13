@@ -49,7 +49,7 @@ export default function LandingPage() {
                 </p>
               </div>
             </div>
-            <div className="mx-auto grid max-w-5xl items-center gap-12 py-12">
+            <div className="mx-auto grid max-w-5xl items-start gap-12 py-12">
               <div className="grid gap-6 md:grid-cols-2 md:items-center">
                 <Image
                   src="https://picsum.photos/seed/h1/600/400"

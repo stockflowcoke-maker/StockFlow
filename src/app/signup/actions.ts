@@ -34,7 +34,6 @@ export async function signupAction(
   const supabase = createServerActionClient({ cookies });
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
-  // The confirmation link will now correctly redirect to the /auth/callback route.
   const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
     email,
     password,
@@ -44,9 +43,10 @@ export async function signupAction(
         business_name: businessName,
         phone_number: phoneNumber,
         role: 'admin',
-        status: 'pending' 
+        status: 'pending',
+        is_phone_verified: false,
       },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`
     }
   });
 

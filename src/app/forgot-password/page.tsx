@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { forgotPasswordAction } from "./actions";
 import {
@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { AlertCircle, CheckCircle, Loader2, Package } from "lucide-react";
+import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -56,13 +56,9 @@ export default function ForgotPasswordPage() {
   const [state, formAction] = useActionState(forgotPasswordAction, null);
 
   return (
-    <div className="flex min-h-screen flex-col justify-center items-center px-6 py-12 lg:px-8 bg-muted/40">
-      <Card className="w-full max-w-md shadow-lg">
+      <Card className="w-full shadow-lg">
         <CardHeader className="text-center">
-            <div className="mx-auto h-12 w-12 text-primary">
-                <Package className="h-12 w-12" />
-            </div>
-          <CardTitle className="mt-6 text-2xl font-headline tracking-tight">Forgot Your Password?</CardTitle>
+          <CardTitle className="text-2xl font-headline tracking-tight">Forgot Your Password?</CardTitle>
           <CardDescription className="mt-2 text-sm">
             No problem. Enter your email and we'll send you a link to reset it.
           </CardDescription>
@@ -94,6 +90,5 @@ export default function ForgotPasswordPage() {
             </Link>
         </CardFooter>
       </Card>
-    </div>
   );
 }

@@ -58,63 +58,59 @@ export default function UpdatePasswordPage() {
 
     if (state?.status === 'success') {
         return (
-          <div className="flex min-h-screen flex-col justify-center items-center px-6 py-12 lg:px-8 bg-muted/40">
-            <Card className="w-full max-w-md shadow-lg">
-                  <CardHeader className="text-center">
-                      <div className="mx-auto h-12 w-12 text-green-600">
-                          <CheckCircle className="h-12 w-12" />
-                      </div>
-                      <CardTitle className="mt-4 text-2xl font-headline tracking-tight text-green-700">Password Updated</CardTitle>
-                      <CardDescription className="mt-2 text-sm">
-                          {state.message}
-                      </CardDescription>
-                  </CardHeader>
-                  <CardFooter className="flex justify-center">
-                      <Button asChild>
-                          <Link href="/login">Back to Login</Link>
-                      </Button>
-                  </CardFooter>
+            <Card className="w-full shadow-lg">
+                <CardHeader className="text-center">
+                    <div className="mx-auto h-12 w-12 text-green-600">
+                        <CheckCircle className="h-12 w-12" />
+                    </div>
+                    <CardTitle className="mt-4 text-2xl font-headline tracking-tight text-green-700">Password Updated</CardTitle>
+                    <CardDescription className="mt-2 text-sm">
+                        {state.message}
+                    </CardDescription>
+                </CardHeader>
+                <CardFooter className="flex justify-center">
+                    <Button asChild>
+                        <Link href="/login">Back to Login</Link>
+                    </Button>
+                </CardFooter>
             </Card>
-          </div>
        )
     }
 
     return (
-        <div className="flex min-h-screen flex-col justify-center items-center px-6 py-12 lg:px-8 bg-muted/40">
-            <Card className="w-full max-w-md shadow-lg">
-                <CardHeader>
-                    <CardTitle>Set a New Password</CardTitle>
-                    <CardDescription>
-                        You have been authenticated. Please enter and confirm your new password below.
-                    </CardDescription>
-                </CardHeader>
-                 <form action={formAction}>
-                    <CardContent className="space-y-4">
-                        {state?.status === 'error' && <StatusAlert status={state.status} message={state.message} />}
-                        <div className="space-y-2">
-                            <Label htmlFor="password">New Password</Label>
-                            <Input
-                                id="password"
-                                name="password"
-                                type="password"
-                                placeholder="••••••••"
-                                required
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                            <Input
-                                id="confirmPassword"
-                                name="confirmPassword"
-                                type="password"
-                                placeholder="••••••••"
-                                required
-                            />
-                        </div>
-                        <SubmitButton />
-                    </CardContent>
-                </form>
-            </Card>
-        </div>
+        <Card className="w-full shadow-lg">
+            <CardHeader>
+                <CardTitle>Set a New Password</CardTitle>
+                <CardDescription>
+                    You have been authenticated. Please enter and confirm your new password below.
+                </CardDescription>
+            </CardHeader>
+            <form action={formAction}>
+                <CardContent className="space-y-4">
+                    {state?.status === 'error' && <StatusAlert status={state.status} message={state.message} />}
+                    <div className="space-y-2">
+                        <Label htmlFor="password">New Password</Label>
+                        <Input
+                            id="password"
+                            name="password"
+                            type="password"
+                            placeholder="••••••••"
+                            required
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                        <Input
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            type="password"
+                            placeholder="••••••••"
+                            required
+                        />
+                    </div>
+                    <SubmitButton />
+                </CardContent>
+            </form>
+        </Card>
     )
 }

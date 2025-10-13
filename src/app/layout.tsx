@@ -33,12 +33,7 @@ export default function RootLayout({
   const isDashboard = (children as React.ReactElement)?.props?.childProp?.segment === 'admin-dashboard' 
     || (children as React.ReactElement)?.props?.childProp?.segment === 'staff-dashboard'
     || (children as React.ReactElement)?.props?.childProp?.segment === 'super-admin-dashboard'
-    || (children as React.ReactElement)?.props?.childProp?.segment === 'login'
-    || (children as React.ReactElement)?.props?.childProp?.segment === 'signup'
-    || (children as React.ReactElement)?.props?.childProp?.segment === 'staff-login'
-    || (children as React.ReactElement)?.props?.childProp?.segment === 'forgot-password'
-    || (children as React.ReactElement)?.props?.childProp?.segment === 'reset-password';
-
+    || (children as React.ReactElement)?.props?.childProp?.segment === '(auth)';
 
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable} h-full scroll-smooth`}>

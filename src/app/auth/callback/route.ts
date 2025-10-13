@@ -1,9 +1,9 @@
 
-import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { adminClient } from '@/lib/supabase/admin'
+import { createServerClient } from '@supabase/ssr';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +13,12 @@ export async function GET(request: NextRequest) {
   const next = requestUrl.searchParams.get('next')
 
   if (code) {
-    const supabase = createRouteHandlerClient({ cookies })
+    const cookieStore = cookies();
+    const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { cookies: () => cookieStore }
+    );
     const { data: { session }, error } = await supabase.auth.exchangeCodeForSession(code)
 
     if (error) {
@@ -21,8 +26,8 @@ export async function GET(request: NextRequest) {
     }
 
     if (session) {
+      // If 'next' param exists (from password reset), redirect there.
       if (next) {
-        // If there's a 'next' parameter (e.g., from a password reset link), redirect there.
         return NextResponse.redirect(requestUrl.origin + next);
       }
 
@@ -35,17 +40,18 @@ export async function GET(request: NextRequest) {
 
       if (profileError || !profile) {
           await supabase.auth.signOut();
-          return NextResponse.redirect(`${requestUrl.origin}/login?error=Profile not found or could not be retrieved.`);
+          return NextResponse.redirect(`${requestUrl.origin}/login?error=Profile not found. Please contact support.`);
       }
 
-      // Set the user role as a custom claim.
+      // Set user role as a custom claim for secure server-side checks.
       await adminClient.auth.admin.updateUserById(session.user.id, {
           app_metadata: { user_role: profile.role }
       });
       
-      // Refresh the session to include the new custom claim.
+      // Refresh the session to apply the new custom claim.
       await supabase.auth.refreshSession();
       
+      // Redirect based on role
       switch (profile.role) {
           case 'admin':
               return NextResponse.redirect(`${requestUrl.origin}/admin-dashboard`);
@@ -62,6 +68,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // Fallback for email confirmations that don't involve code exchange or if something goes wrong.
-  return NextResponse.redirect(`${requestUrl.origin}/login?message=Email confirmed! You can now log in.`);
+  // Fallback for any other case
+  return NextResponse.redirect(`${requestUrl.origin}/login?error=Invalid authentication flow.`);
 }

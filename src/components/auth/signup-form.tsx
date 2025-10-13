@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, Loader2, AlertCircle, CheckCircle } from "lucide-react";
+import { Loader2, AlertCircle, CheckCircle } from "lucide-react";
 
 function SignupButton() {
   const { pending } = useFormStatus();
@@ -55,13 +55,12 @@ function StatusAlert({
   );
 }
 
-export default function SignupForm({ successMessage }: { successMessage?: string | null }) {
+export default function SignupForm() {
   const [state, formAction] = useActionState(signupAction, null);
 
-  // If the form submission was successful, show the success state
   if (state?.status === 'success') {
      return (
-        <Card className="w-full max-w-md shadow-lg">
+        <Card className="w-full shadow-lg">
            <CardHeader className="text-center">
               <div className="mx-auto h-12 w-12 text-green-600">
                   <CheckCircle className="h-12 w-12" />
@@ -81,12 +80,9 @@ export default function SignupForm({ successMessage }: { successMessage?: string
   }
 
   return (
-    <Card className="w-full max-w-md shadow-lg">
+    <Card className="w-full shadow-lg">
       <CardHeader className="text-center">
-        <div className="mx-auto h-12 w-12 text-primary">
-          <Package className="h-12 w-12" />
-        </div>
-        <CardTitle className="mt-6 text-2xl font-headline tracking-tight">
+        <CardTitle className="text-2xl font-headline tracking-tight">
           Create Your StockFlow Account
         </CardTitle>
         <CardDescription className="mt-2 text-sm">

@@ -4,7 +4,6 @@
 import { z } from "zod";
 import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
-import { redirect } from 'next/navigation';
 
 type State = {
   status: "error" | "success";
@@ -32,7 +31,7 @@ export async function updatePasswordAction(_: any, formData: FormData): Promise<
 
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) {
-      return { status: "error", message: "You are not authenticated to perform this action. Please start the password reset process again." };
+      return { status: "error", message: "You are not authenticated to perform this action. Your session may have expired. Please start the password reset process again." };
   }
 
   const { error } = await supabase.auth.updateUser({
@@ -43,11 +42,10 @@ export async function updatePasswordAction(_: any, formData: FormData): Promise<
     return { status: "error", message: `Could not update password: ${error.message}` };
   }
   
-  // Invalidate the session after password change to force re-login for security.
   await supabase.auth.signOut();
   
   return {
     status: 'success',
-    message: 'Password updated successfully! You will be redirected to the login page.'
+    message: 'Password updated successfully! You will be redirected to the login page shortly.'
   }
 }

@@ -8,15 +8,15 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, AlertCircle, Loader2, CheckCircle } from "lucide-react";
+import { AlertCircle, Loader2, CheckCircle, ShieldCheck } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { createClient } from "@/lib/supabase/client";
 import { useSearchParams } from "next/navigation";
@@ -38,7 +38,7 @@ function GoogleSignInButton() {
     await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`,
+        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
       }
     });
   }
@@ -54,7 +54,7 @@ function StatusAlert({
   status,
   message,
 }: {
-  status: "error" | "success" | "rejected" | null;
+  status: "error" | "success" | "rejected" | "requires_2fa" | null;
   message: string | null;
 }) {
   if (!status || !message) return null;
@@ -62,16 +62,19 @@ function StatusAlert({
   const isError = status === "error" || status === "rejected";
   const isSuccess = status === "success";
 
+  let bgClass = "";
+  if (isError) bgClass = "bg-destructive/10 border-destructive/20 text-destructive";
+  if (isSuccess) bgClass = "bg-green-100 border-green-200 text-green-800";
+  if (status === 'requires_2fa') bgClass = "bg-blue-100 border-blue-200 text-blue-800";
+
+
   return (
     <div
-      className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${
-        isError ? "bg-destructive/10 border-destructive/20 text-destructive" : ""
-      } ${
-        isSuccess ? "bg-green-100 border-green-200 text-green-800" : ""
-      }`}
+      className={`flex items-start space-x-3 rounded-lg border p-4 text-sm ${bgClass}`}
     >
       {isError && <AlertCircle className="h-5 w-5 flex-shrink-0" />}
       {isSuccess && <CheckCircle className="h-5 w-5 flex-shrink-0" />}
+      {status === 'requires_2fa' && <ShieldCheck className="h-5 w-5 flex-shrink-0" />}
       <div className="flex-1 space-y-1">
         <p className="font-medium">{message}</p>
       </div>
@@ -87,96 +90,86 @@ function LoginFormContent() {
 
 
   return (
-    <div className="flex min-h-full flex-col justify-center items-center px-6 py-12 lg:px-8">
-        <Card className="w-full max-w-md shadow-lg">
-          <CardHeader className="text-center">
-            <div className="mx-auto h-12 w-12 text-primary">
-                <Package className="h-12 w-12" />
+    <Card className="w-full shadow-lg">
+      <CardHeader className="text-center">
+        <CardTitle className="text-2xl font-headline tracking-tight">
+          Admin Login
+        </CardTitle>
+        <CardDescription className="mt-2 text-sm">
+          Access your business dashboard
+        </CardDescription>
+      </CardHeader>
+
+      <form action={formAction}>
+        <CardContent className="space-y-4">
+          {confirmationMessage && <StatusAlert status="success" message={confirmationMessage} />}
+          {errorMessage && <StatusAlert status="error" message={errorMessage} />}
+          {state && <StatusAlert status={state.status} message={state.message} />}
+
+          <div className="space-y-2">
+            <Label htmlFor="email">Email address</Label>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="admin@mybusiness.com"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                <Link href="/forgot-password"
+                    className="text-sm font-medium text-primary hover:underline">
+                    Forgot password?
+                </Link>
             </div>
-            <CardTitle className="mt-6 text-2xl font-headline tracking-tight">
-              StockFlow
-            </CardTitle>
-            <CardDescription className="mt-2 text-sm">
-              Smart Inventory Management for Business Owners
-            </CardDescription>
-          </CardHeader>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
 
-          <form action={formAction}>
-            <CardContent className="space-y-4">
-              {confirmationMessage && <StatusAlert status="success" message={confirmationMessage} />}
-              {errorMessage && <StatusAlert status="error" message={errorMessage} />}
-              {state && <StatusAlert status={state.status} message={state.message} />}
+          <div>
+            <LoginButton />
+          </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="email">Email address</Label>
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="admin@mybusiness.com"
-                  required
-                />
-              </div>
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+            </div>
+          </div>
+          
+          <GoogleSignInButton />
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                    <Label htmlFor="password">Password</Label>
-                    <Link href="/forgot-password"
-                        className="text-sm font-medium text-primary hover:underline">
-                        Forgot password?
-                    </Link>
-                </div>
-                <Input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  required
-                />
-              </div>
+        </CardContent>
+      </form>
 
-              <div>
-                <LoginButton />
-              </div>
-
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-                </div>
-              </div>
-              
-              <GoogleSignInButton />
-
-            </CardContent>
-          </form>
-
-          <CardFooter className="flex flex-col items-center justify-center text-sm gap-4">
-             <p className="text-muted-foreground">
-              Are you a staff member?{" "}
-              <Link href="/staff-login" className="font-semibold text-primary hover:underline">
-                Login Here
-              </Link>
-            </p>
-            <Separator className="w-full" />
-            <p className="text-muted-foreground">
-              Don’t have an account?{" "}
-              <Link href="/signup" className="font-semibold text-primary hover:underline">
-                Register Your Business
-              </Link>
-            </p>
-            <p className="text-muted-foreground pt-2">
-               <Link href="/" className="font-semibold text-primary hover:underline">
-                Back to Home
-              </Link>
-            </p>
-          </CardFooter>
-        </Card>
-    </div>
+      <CardFooter className="flex flex-col items-center justify-center text-sm gap-4">
+          <p className="text-muted-foreground">
+          Are you a staff member?{" "}
+          <Link href="/staff-login" className="font-semibold text-primary hover:underline">
+            Login Here
+          </Link>
+        </p>
+        <Separator className="w-full" />
+        <p className="text-muted-foreground">
+          Don’t have an account?{" "}
+          <Link href="/signup" className="font-semibold text-primary hover:underline">
+            Register Your Business
+          </Link>
+        </p>
+      </CardFooter>
+    </Card>
   );
 }
 
