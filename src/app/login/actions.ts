@@ -25,18 +25,18 @@ export async function login(_: any, formData: FormData): Promise<State> {
   const { email, password } = parsed.data;
   const supabase = createClient();
 
+  // 1. Authenticate the user
   const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
 
   if (authError || !authData.user) {
-    return { status: "error", message: "Invalid credentials" };
+    return { status: "error", message: "Invalid credentials. Please check your email and password." };
   }
   
-  // Use the admin client to bypass RLS and fetch the profile,
-  // as the user's own SELECT policy might not be sufficient if they
-  // are not yet fully set up.
+  // 2. Use the admin client to fetch the user's profile to get their role.
+  // This bypasses RLS for this one critical step.
   const { data: profile, error: profileError } = await adminClient
     .from("profiles")
     .select("role, status")
@@ -45,17 +45,22 @@ export async function login(_: any, formData: FormData): Promise<State> {
 
   if (profileError || !profile) {
     await supabase.auth.signOut();
-    // This is the critical error. It means the user exists in auth.users but not public.profiles.
-    // This is often caused by a failing `handle_new_user` trigger.
     return { status: "error", message: "Profile not found. Your account may not have been fully provisioned. Please contact support." };
   }
 
+  // 3. Set a custom claim on the user's token with their role.
+  // This is the "token-based" security you wanted.
+  await adminClient.auth.admin.updateUserById(authData.user.id, {
+    app_metadata: { user_role: profile.role }
+  });
+
+  // 4. Check account status
   if (profile.status !== "active") {
     await supabase.auth.signOut();
     return { status: "rejected", message: `Your account is currently ${profile.status}. Please contact support.` };
   }
 
-  // Redirect based on the fetched role
+  // 5. Redirect based on the fetched role
   switch (profile.role) {
     case "super_admin":
       redirect("/super-admin-dashboard");
