@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { AlertCircle, CheckCircle, Loader2, Package } from "lucide-react";
+import { AlertCircle, Loader2, Package } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
@@ -24,7 +24,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" className="w-full" disabled={pending}>
-      {pending ? <Loader2 className="animate-spin" /> : "Verify & Reset Password"}
+      {pending ? <Loader2 className="animate-spin" /> : "Verify Code"}
     </Button>
   );
 }
@@ -46,7 +46,7 @@ function StatusAlert({
         isError ? "bg-destructive/10 border-destructive/20 text-destructive" : "bg-green-100 border-green-200 text-green-800"
       }`}
     >
-      {isError ? <AlertCircle className="h-5 w-5 flex-shrink-0" /> : <CheckCircle className="h-5 w-5 flex-shrink-0" />}
+      {isError ? <AlertCircle className="h-5 w-5 flex-shrink-0" /> : null}
       <div className="flex-1 space-y-1">
         <p className="font-medium">{message}</p>
       </div>
@@ -77,28 +77,6 @@ function ResetPasswordForm() {
     )
   }
 
-  if (state?.status === 'success') {
-     return (
-       <Card className="w-full max-w-md shadow-lg">
-            <CardHeader className="text-center">
-                 <div className="mx-auto h-12 w-12 text-green-600">
-                    <CheckCircle className="h-12 w-12" />
-                </div>
-                <CardTitle className="mt-4 text-2xl font-headline tracking-tight text-green-700">Password Reset Successfully</CardTitle>
-                <CardDescription className="mt-2 text-sm">
-                    You can now log in with your new password.
-                </CardDescription>
-            </CardHeader>
-            <CardFooter className="flex justify-center">
-                <Button asChild>
-                    <Link href="/login">Back to Login</Link>
-                </Button>
-            </CardFooter>
-       </Card>
-    )
-  }
-
-
   return (
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="text-center">
@@ -107,7 +85,7 @@ function ResetPasswordForm() {
             </div>
           <CardTitle className="mt-6 text-2xl font-headline tracking-tight">Check Your Email</CardTitle>
           <CardDescription className="mt-2 text-sm">
-            We've sent a 6-digit code to {email}. Enter it below to reset your password.
+            We've sent a 6-digit code to {email}. Enter it below to proceed.
           </CardDescription>
         </CardHeader>
         <form action={formAction}>
@@ -125,27 +103,7 @@ function ResetPasswordForm() {
                 required
               />
             </div>
-            <hr />
-            <div className="space-y-2">
-              <Label htmlFor="password">New Password</Label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                placeholder="••••••••"
-                required
-              />
-            </div>
-             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm New Password</Label>
-              <Input
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                placeholder="••••••••"
-                required
-              />
-            </div>
+            
             <div>
               <SubmitButton />
             </div>
