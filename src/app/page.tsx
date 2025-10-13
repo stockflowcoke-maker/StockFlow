@@ -40,34 +40,77 @@ export default function LandingPage() {
 
         {/* How It Works Section */}
         <section id="how-it-works" className="w-full py-12 md:py-24 lg:py-32">
-            <div className="container px-4 md:px-6">
-                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center">
+              <div className="space-y-2">
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">How It Works</h2>
+                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                  A simple, three-step process to get your inventory under control.
+                </p>
+              </div>
+            </div>
+            <div className="mx-auto grid max-w-5xl items-center gap-12 py-12">
+              <div className="grid gap-6 md:grid-cols-2 md:items-center">
+                <Image
+                  src="https://picsum.photos/seed/h1/600/400"
+                  alt="Adding products to inventory"
+                  width={600}
+                  height={400}
+                  className="mx-auto aspect-video overflow-hidden rounded-xl object-cover object-center"
+                  data-ai-hint="add products"
+                />
+                <div className="flex flex-col justify-center space-y-4">
+                  <div className="space-y-2">
+                    <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Step 1</div>
+                    <h3 className="text-2xl font-bold tracking-tighter">Add Products</h3>
+                    <p className="text-muted-foreground">
+                      Easily add your products by scanning barcodes or entering details manually. See all your items in one organized place.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="grid gap-6 md:grid-cols-2 md:items-center">
+                <div className="flex flex-col justify-center space-y-4 md:order-last">
                     <div className="space-y-2">
-                        <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">How It Works</h2>
-                        <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                            A simple, three-step process to get your inventory under control.
+                        <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Step 2</div>
+                        <h3 className="text-2xl font-bold tracking-tighter">Record Sales</h3>
+                        <p className="text-muted-foreground">
+                        Use our fast Point-of-Sale interface to quickly record sales. Your stock levels update automatically with every transaction.
                         </p>
                     </div>
                 </div>
-                <div className="mx-auto grid max-w-5xl items-center gap-6 py-12 lg:grid-cols-3 lg:gap-12">
-                    <div className="flex flex-col justify-center space-y-4 text-center">
-                        <ScanLine className="mx-auto h-12 w-12 text-primary" />
-                        <h3 className="text-xl font-bold">1. Add Products</h3>
-                        <p className="text-muted-foreground">Easily add your products by scanning barcodes or entering details manually.</p>
-                    </div>
-                    <div className="flex flex-col justify-center space-y-4 text-center">
-                        <ShoppingCart className="mx-auto h-12 w-12 text-primary" />
-                        <h3 className="text-xl font-bold">2. Record Sales</h3>
-                        <p className="text-muted-foreground">Use our Point-of-Sale interface to quickly record sales. Stock levels update automatically.</p>
-                    </div>
-                    <div className="flex flex-col justify-center space-y-4 text-center">
-                        <BarChart className="mx-auto h-12 w-12 text-primary" />
-                        <h3 className="text-xl font-bold">3. Get Insights</h3>
-                        <p className="text-muted-foreground">Access powerful reports to see your top-selling items, profit margins, and more.</p>
+                <Image
+                  src="https://picsum.photos/seed/h2/600/400"
+                  alt="Recording a sale"
+                  width={600}
+                  height={400}
+                  className="mx-auto aspect-video overflow-hidden rounded-xl object-cover object-center"
+                  data-ai-hint="record sales"
+                />
+              </div>
+              <div className="grid gap-6 md:grid-cols-2 md:items-center">
+                <Image
+                  src="https://picsum.photos/seed/h3/600/400"
+                  alt="Viewing analytics and reports"
+                  width={600}
+                  height={400}
+                  className="mx-auto aspect-video overflow-hidden rounded-xl object-cover object-center"
+                  data-ai-hint="analytics report"
+                />
+                <div className="flex flex-col justify-center space-y-4">
+                    <div className="space-y-2">
+                        <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Step 3</div>
+                        <h3 className="text-2xl font-bold tracking-tighter">Get Insights</h3>
+                        <p className="text-muted-foreground">
+                        Access powerful reports to see your top-selling items, profit margins, and overall business performance to make smarter decisions.
+                        </p>
                     </div>
                 </div>
+              </div>
             </div>
+          </div>
         </section>
+
 
         {/* Features Section */}
         <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-muted/40">
