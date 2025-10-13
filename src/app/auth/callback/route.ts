@@ -48,9 +48,6 @@ export async function GET(request: NextRequest) {
           app_metadata: { user_role: profile.role }
       });
       
-      // Refresh the session to apply the new custom claim.
-      await supabase.auth.refreshSession();
-      
       // Redirect based on role
       switch (profile.role) {
           case 'admin':
