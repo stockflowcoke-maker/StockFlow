@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useActionState } from "react";
@@ -56,7 +55,7 @@ export default function ForgotPasswordPage() {
   const [state, formAction] = useActionState(forgotPasswordAction, null);
 
   return (
-      <Card className="w-full shadow-lg">
+      <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-headline tracking-tight">Forgot Your Password?</CardTitle>
           <CardDescription className="mt-2 text-sm">

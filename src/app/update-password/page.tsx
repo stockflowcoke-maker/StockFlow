@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { updatePasswordAction } from "./actions";
 import {
@@ -17,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -55,10 +55,20 @@ function StatusAlert({
 
 export default function UpdatePasswordPage() {
     const [state, formAction] = useActionState(updatePasswordAction, null);
+    const router = useRouter();
+
+    useEffect(() => {
+        if (state?.status === 'success') {
+            const timer = setTimeout(() => {
+                router.push('/login');
+            }, 3000);
+            return () => clearTimeout(timer);
+        }
+    }, [state, router]);
 
     if (state?.status === 'success') {
         return (
-            <Card className="w-full shadow-lg">
+            <Card className="w-full max-w-md shadow-lg">
                 <CardHeader className="text-center">
                     <div className="mx-auto h-12 w-12 text-green-600">
                         <CheckCircle className="h-12 w-12" />
@@ -78,7 +88,7 @@ export default function UpdatePasswordPage() {
     }
 
     return (
-        <Card className="w-full shadow-lg">
+        <Card className="w-full max-w-md shadow-lg">
             <CardHeader>
                 <CardTitle>Set a New Password</CardTitle>
                 <CardDescription>
