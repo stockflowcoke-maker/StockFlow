@@ -4,6 +4,11 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
+type State = {
+  status: "error" | "success";
+  message: string;
+} | null;
+
 const schema = z.object({
   fullName: z.string().min(1, { message: "Full name is required." }),
   businessName: z.string().min(1, { message: "Business name is required." }),
@@ -15,15 +20,16 @@ const schema = z.object({
 });
 
 export async function signupAction(
+  prevState: State,
   formData: FormData
-) {
+): Promise<State> {
   const supabase = createClient();
 
   const parsed = schema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
     const errorMessage = parsed.error.errors.map(e => e.message).join(', ');
-    return redirect('/signup?error=' + encodeURIComponent(errorMessage));
+    return { status: "error", message: errorMessage };
   }
 
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
@@ -38,20 +44,21 @@ export async function signupAction(
             full_name: fullName,
             business_name: businessName,
             phone_number: phoneNumber,
+            role: 'admin', // Explicitly set role on signup
+            status: 'active' // Set status to active immediately
         }
     }
   });
 
   if (error) {
     console.error("Signup Error:", error.message);
-    // Redirect to an error page or show a generic error message
-    return redirect('/signup?error=' + encodeURIComponent(error.message));
+    return { status: 'error', message: error.message };
   }
 
   if (!data.user) {
-    return redirect('/signup?error=Could+not+create+user');
+    return { status: 'error', message: 'Could not create user account.' };
   }
 
-  // On successful signup, redirect directly.
-  return redirect("/admin-dashboard");
+  // On successful signup, redirect to the dashboard.
+  redirect("/admin-dashboard");
 }

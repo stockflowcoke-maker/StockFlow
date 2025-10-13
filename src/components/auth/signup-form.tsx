@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { signupAction } from "@/app/signup/actions";
 import {
@@ -15,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Package, Loader2 } from "lucide-react";
+import { Package, Loader2, AlertCircle } from "lucide-react";
 
 function SignupButton() {
   const { pending } = useFormStatus();
@@ -26,7 +27,28 @@ function SignupButton() {
   );
 }
 
+function StatusAlert({
+  message,
+}: {
+  message: string | null;
+}) {
+  if (!message) return null;
+
+  return (
+    <div
+      className="flex items-start space-x-3 rounded-lg border bg-destructive/10 border-destructive/20 text-destructive p-4 text-sm"
+    >
+      <AlertCircle className="h-5 w-5 flex-shrink-0" />
+      <div className="flex-1 space-y-1">
+        <p className="font-medium">{message}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function SignupForm() {
+  const [state, formAction] = useActionState(signupAction, null);
+
   return (
     <Card className="w-full max-w-md shadow-lg">
       <CardHeader className="text-center">
@@ -40,8 +62,9 @@ export default function SignupForm() {
           Get instant access to your dashboard.
         </CardDescription>
       </CardHeader>
-      <form action={signupAction}>
+      <form action={formAction}>
         <CardContent className="space-y-4">
+            {state?.status === 'error' && <StatusAlert message={state.message} />}
             <div className="space-y-2">
                 <Label htmlFor="fullName">Full Name</Label>
                 <Input id="fullName" name="fullName" placeholder="John Doe" required />
