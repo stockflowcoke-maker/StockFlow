@@ -2,7 +2,8 @@
 "use server";
 
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminClient } from "@/lib/supabase/admin";
 
@@ -23,7 +24,7 @@ export async function login(_: any, formData: FormData): Promise<State> {
   }
 
   const { email, password } = parsed.data;
-  const supabase = createClient();
+  const supabase = createServerActionClient({ cookies });
 
   // 1. Authenticate the user
   const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
@@ -36,7 +37,6 @@ export async function login(_: any, formData: FormData): Promise<State> {
   }
   
   // 2. Use the admin client to fetch the user's profile to get their role.
-  // This bypasses RLS for this one critical step.
   const { data: profile, error: profileError } = await adminClient
     .from("profiles")
     .select("role, status")
@@ -49,7 +49,6 @@ export async function login(_: any, formData: FormData): Promise<State> {
   }
 
   // 3. Set a custom claim on the user's token with their role.
-  // This is the "token-based" security you wanted.
   await adminClient.auth.admin.updateUserById(authData.user.id, {
     app_metadata: { user_role: profile.role }
   });
@@ -64,8 +63,10 @@ export async function login(_: any, formData: FormData): Promise<State> {
   switch (profile.role) {
     case "super_admin":
       redirect("/super-admin-dashboard");
+      break;
     case "admin":
       redirect("/admin-dashboard");
+      break;
     case "staff":
     case "cashier":
     case "stock_manager":
