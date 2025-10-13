@@ -29,9 +29,9 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // If the type is 'signup', it's an email confirmation. Redirect to a success page.
+  // If the type is 'signup', it's an email confirmation. Redirect to the new success page.
   if (type === 'signup') {
-    return NextResponse.redirect(`${requestUrl.origin}/auth/confirmed`);
+    return NextResponse.redirect(`${requestUrl.origin}/confirmed`);
   }
 
   // After code exchange or for a direct login, get the session
