@@ -2,9 +2,9 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { ArrowRight, BarChart, CheckCircle, Package, ScanLine, ShoppingCart, Users } from 'lucide-react';
+import { ArrowRight, BarChart, CheckCircle, Package, ShoppingCart, Users } from 'lucide-react';
 import Link from 'next/link';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
 
 export default function LandingPage() {

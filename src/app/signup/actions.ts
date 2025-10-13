@@ -34,8 +34,7 @@ export async function signupAction(
   const supabase = createServerActionClient({ cookies });
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
-  // The confirmation link will be sent to the user's email.
-  // It will redirect to the URL specified in NEXT_PUBLIC_APP_URL.
+  // The confirmation link will now correctly redirect to the /auth/callback route.
   const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
     email,
     password,

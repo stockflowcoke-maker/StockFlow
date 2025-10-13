@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
       });
       
       // Refresh the session to include the new custom claim.
-      await supabase.auth.setSession(session);
+      await supabase.auth.refreshSession();
       
       switch (profile.role) {
           case 'admin':
