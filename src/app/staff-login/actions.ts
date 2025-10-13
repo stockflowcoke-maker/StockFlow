@@ -47,7 +47,7 @@ export async function staffLogin(
     };
   }
 
-  // 2. Fetch the user's profile using the Admin client to bypass RLS
+  // 2. Fetch the user's profile using the Admin client to check their role and status.
   const { data: profile, error: profileError } = await adminClient
     .from("profiles")
     .select("role, status, manager_id")
@@ -61,9 +61,10 @@ export async function staffLogin(
       message: "Could not find a profile associated with this account.",
     };
   }
-
+  
   // 3. Security checks for the staff member
-  if (profile.role !== 'staff' || profile.status !== 'active') {
+  const isStaff = profile.role === 'staff' || profile.role === 'cashier' || profile.role === 'stock_manager';
+  if (!isStaff || profile.status !== 'active') {
     await supabase.auth.signOut();
     return {
         status: "error",
@@ -71,7 +72,6 @@ export async function staffLogin(
     };
   }
 
-  // 4. Fetch the manager's profile to get the canonical business_id
   if (!profile.manager_id) {
     await supabase.auth.signOut();
     return {
@@ -80,6 +80,7 @@ export async function staffLogin(
     };
   }
   
+  // 4. Fetch the manager's profile to get the canonical business_id
   const { data: managerProfile, error: managerError } = await adminClient
     .from('profiles')
     .select('business_id')
