@@ -1,7 +1,8 @@
 
 "use server";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 type State = {
@@ -31,7 +32,7 @@ export async function signupAction(
     return { status: "error", message: errorMessage };
   }
   
-  const supabase = createClient();
+  const supabase = createServerActionClient({ cookies });
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
 
   // Use the standard signUp method which uses the public anon key.

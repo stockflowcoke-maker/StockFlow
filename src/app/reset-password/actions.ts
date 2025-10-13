@@ -4,7 +4,6 @@
 import { z } from "zod";
 import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 
 type State = {
   status: "error" | "success";
@@ -31,14 +30,15 @@ export async function resetPasswordAction(_: any, formData: FormData): Promise<S
   const { password, code } = parsed.data;
   const supabase = createServerActionClient({ cookies });
 
-  // Exchange the code for a session.
-  const { data: sessionData, error: sessionError } = await supabase.auth.exchangeCodeForSession(code);
+  // Exchange the code for a session. This is a critical step.
+  const { error: sessionError } = await supabase.auth.exchangeCodeForSession(code);
   
-  if (sessionError || !sessionData.user) {
+  if (sessionError) {
     return { status: "error", message: "The password reset link is invalid or has expired." };
   }
 
-  // Update the user's password.
+  // If the session is successfully created, the user is now authenticated.
+  // We can update their password.
   const { error: updateError } = await supabase.auth.updateUser({
     password: password,
   });
@@ -47,8 +47,11 @@ export async function resetPasswordAction(_: any, formData: FormData): Promise<S
     return { status: "error", message: `Could not update password: ${updateError.message}` };
   }
   
+  // Invalidate the session after password change to force re-login for security.
+  await supabase.auth.signOut();
+  
   return {
     status: 'success',
-    message: 'Password updated successfully. You can now log in.'
+    message: 'Password updated successfully. You can now log in with your new password.'
   }
 }

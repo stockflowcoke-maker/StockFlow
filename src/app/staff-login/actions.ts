@@ -2,7 +2,8 @@
 "use server";
 
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
+import { cookies } from "next/headers";
 import { adminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 
@@ -21,7 +22,7 @@ export async function staffLogin(
   prevState: State,
   formData: FormData
 ): Promise<State> {
-  const supabase = createClient();
+  const supabase = createServerActionClient({ cookies });
 
   const parsed = schema.safeParse(Object.fromEntries(formData));
 
