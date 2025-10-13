@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { adminClient } from '@/lib/supabase/admin'
 import { createServerClient } from '@supabase/ssr';
+import { sendVerificationCode } from '@/lib/twilio';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,7 +54,10 @@ export async function GET(request: NextRequest) {
 
   if (profile.status !== "active") {
     await supabase.auth.signOut();
-    return NextResponse.redirect(`${requestUrl.origin}/login?error=Your account is not active. Status: ${profile.status}.`);
+    const errorMessage = profile.status === 'pending' 
+      ? 'Your account is pending approval. Please wait for an administrator to review it.'
+      : `Your account is not active. Status: ${profile.status}.`;
+    return NextResponse.redirect(`${requestUrl.origin}/login?error=${encodeURIComponent(errorMessage)}`);
   }
 
   // Set user role as a custom claim for secure server-side checks.
@@ -61,9 +65,16 @@ export async function GET(request: NextRequest) {
       app_metadata: { user_role: profile.role }
   });
   
-  // Handle 2FA for admin roles if phone is not verified
-  if ((profile.role === 'admin' || profile.role === 'super_admin') && profile.phone_number && !profile.is_phone_verified) {
-    return NextResponse.redirect(`${requestUrl.origin}/verify-2fa`);
+  // Handle 2FA for admin roles if phone is not verified and it exists.
+  // Google sign-ins bypass this as they are already verified by a trusted provider.
+  const isPasswordLogin = session.user.app_metadata.provider === 'email';
+  if (isPasswordLogin && (profile.role === 'admin' || profile.role === 'super_admin') && profile.phone_number && !profile.is_phone_verified) {
+    try {
+      await sendVerificationCode(profile.phone_number);
+      return NextResponse.redirect(`${requestUrl.origin}/verify-2fa`);
+    } catch (e) {
+      return NextResponse.redirect(`${requestUrl.origin}/login?error=Failed to send 2FA code. Please contact support.`);
+    }
   }
       
   // Redirect based on role
