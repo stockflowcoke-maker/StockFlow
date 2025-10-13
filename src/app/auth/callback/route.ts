@@ -21,35 +21,46 @@ export async function GET(request: NextRequest) {
 
     if (session?.user) {
         // After successful OAuth, fetch the user's profile to get their role.
-        const { data: profile } = await adminClient
+        // We use adminClient here to bypass RLS in this trusted server-side context.
+        const { data: profile, error: profileError } = await adminClient
             .from("profiles")
             .select("role, status")
             .eq("id", session.user.id)
             .single();
 
-        if (profile) {
-            // Set the custom claim on the user's token.
-            await adminClient.auth.admin.updateUserById(session.user.id, {
-                app_metadata: { user_role: profile.role }
-            });
-            
-             // Re-authenticate to get the new token with the claim.
-            await supabase.auth.setSession(session);
+        if (profileError || !profile) {
+            await supabase.auth.signOut();
+            return NextResponse.redirect(`${requestUrl.origin}/login?error=Profile not found or could not be retrieved.`);
+        }
 
-            // Redirect based on role.
-            switch (profile.role) {
-                case 'admin':
-                    return NextResponse.redirect(`${requestUrl.origin}/admin-dashboard`);
-                case 'super_admin':
-                    return NextResponse.redirect(`${requestUrl.origin}/super-admin-dashboard`);
-                default:
-                    // Redirect non-admins/super-admins to login with an error
-                    return NextResponse.redirect(`${requestUrl.origin}/login?error=Unsupported role for this login method.`);
-            }
+        // Set the custom claim on the user's token.
+        // This is critical for our RLS policies to work correctly.
+        const { error: updateUserError } = await adminClient.auth.admin.updateUserById(session.user.id, {
+            app_metadata: { user_role: profile.role }
+        });
+
+        if (updateUserError) {
+            await supabase.auth.signOut();
+            return NextResponse.redirect(`${requestUrl.origin}/login?error=Failed to set user role.`);
+        }
+        
+        // Re-authenticate to get the new token with the custom claim. This is essential.
+        await supabase.auth.setSession(session);
+
+        // Redirect based on the user's role.
+        switch (profile.role) {
+            case 'admin':
+                return NextResponse.redirect(`${requestUrl.origin}/admin-dashboard`);
+            case 'super_admin':
+                return NextResponse.redirect(`${requestUrl.origin}/super-admin-dashboard`);
+            default:
+                // Redirect staff or other roles to the main login with an error, as they should use a different login portal.
+                await supabase.auth.signOut();
+                return NextResponse.redirect(`${requestUrl.origin}/login?error=Unsupported role for this login method. Please use the Staff Login.`);
         }
     }
   }
 
-  // URL to redirect to after sign in process completes
+  // Fallback redirect if the flow fails for any other reason.
   return NextResponse.redirect(`${requestUrl.origin}/login?error=Authentication failed. Please try again.`);
 }
