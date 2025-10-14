@@ -1,9 +1,7 @@
 
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { useFormStatus } from "react-dom";
-import { updatePasswordAction } from "./actions";
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -18,25 +16,15 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" className="w-full" disabled={pending}>
-      {pending ? <Loader2 className="animate-spin" /> : "Update Password"}
-    </Button>
-  );
-}
+import { createClient } from "@/lib/supabase/client";
 
 function StatusAlert({
   status,
   message,
 }: {
-  status: "error" | "success" | null;
-  message: string | null;
+  status: "error" | "success";
+  message: string;
 }) {
-  if (!status || !message) return null;
-
   const isError = status === "error";
 
   return (
@@ -53,21 +41,50 @@ function StatusAlert({
   );
 }
 
-
 export default function UpdatePasswordPage() {
-    const [state, formAction] = useActionState(updatePasswordAction, null);
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [message, setMessage] = useState('');
+    const [status, setStatus] = useState<"error" | "success" | null>(null);
+    const [loading, setLoading] = useState(false);
+    
     const router = useRouter();
+    const supabase = createClient();
 
     useEffect(() => {
-        if (state?.status === 'success') {
+        if (status === 'success') {
             const timer = setTimeout(() => {
                 router.push('/login');
             }, 3000);
             return () => clearTimeout(timer);
         }
-    }, [state, router]);
+    }, [status, router]);
 
-    if (state?.status === 'success') {
+    const handleUpdatePassword = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (password !== confirmPassword) {
+            setStatus("error");
+            setMessage("Passwords do not match.");
+            return;
+        }
+        setLoading(true);
+        setStatus(null);
+        setMessage('');
+
+        const { error } = await supabase.auth.updateUser({ password });
+
+        if (error) {
+            setStatus("error");
+            setMessage(error.message);
+        } else {
+            setStatus("success");
+            setMessage("Password updated successfully! You will be redirected to the login page shortly.");
+            await supabase.auth.signOut();
+        }
+        setLoading(false);
+    };
+
+    if (status === 'success') {
         return (
             <Card className="w-full max-w-md shadow-lg">
                 <CardHeader className="text-center">
@@ -76,7 +93,7 @@ export default function UpdatePasswordPage() {
                     </div>
                     <CardTitle className="mt-4 text-2xl font-headline tracking-tight text-green-700">Password Updated</CardTitle>
                     <CardDescription className="mt-2 text-sm">
-                        {state.message}
+                        {message}
                     </CardDescription>
                 </CardHeader>
                 <CardFooter className="flex justify-center">
@@ -96,9 +113,9 @@ export default function UpdatePasswordPage() {
                     You have been authenticated. Please enter and confirm your new password below.
                 </CardDescription>
             </CardHeader>
-            <form action={formAction}>
+            <form onSubmit={handleUpdatePassword}>
                 <CardContent className="space-y-4">
-                    {state?.status === 'error' && <StatusAlert status={state.status} message={state.message} />}
+                    {status === 'error' && <StatusAlert status={status} message={message} />}
                     <div className="space-y-2">
                         <Label htmlFor="password">New Password</Label>
                         <Input
@@ -107,6 +124,8 @@ export default function UpdatePasswordPage() {
                             type="password"
                             placeholder="••••••••"
                             required
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
                         />
                     </div>
                     <div className="space-y-2">
@@ -117,9 +136,13 @@ export default function UpdatePasswordPage() {
                             type="password"
                             placeholder="••••••••"
                             required
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
                         />
                     </div>
-                    <SubmitButton />
+                    <Button type="submit" className="w-full" disabled={loading}>
+                        {loading ? <Loader2 className="animate-spin" /> : "Update Password"}
+                    </Button>
                 </CardContent>
             </form>
         </Card>
