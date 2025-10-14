@@ -17,6 +17,26 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Loader2, AlertCircle, CheckCircle } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { createClient } from "@/lib/supabase/client";
+
+function GoogleSignInButton() {
+  const supabase = createClient();
+  const handleGoogleSignIn = async () => {
+    await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+      }
+    });
+  }
+  return (
+    <Button variant="outline" type="button" className="w-full" onClick={handleGoogleSignIn}>
+        <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 172.9 56.6l-66.8 64.9C314.6 95.6 282.7 80 248 80c-73.2 0-132.3 59.2-132.3 132S174.8 344 248 344c41.1 0 71.7-16.6 98.3-42.5 21.6-20.9 33.3-51.5 33.3-81.8H248v-68h239.5c4.7 25.3 7.5 52.1 7.5 80.8z"></path></svg>
+        Continue with Google
+    </Button>
+  )
+}
 
 function SignupButton() {
   const { pending } = useFormStatus();
@@ -60,7 +80,7 @@ export default function SignupForm() {
 
   if (state?.status === 'success') {
      return (
-        <Card className="w-full shadow-lg">
+        <Card className="w-full max-w-md shadow-lg">
            <CardHeader className="text-center">
               <div className="mx-auto h-12 w-12 text-green-600">
                   <CheckCircle className="h-12 w-12" />
@@ -80,7 +100,7 @@ export default function SignupForm() {
   }
 
   return (
-    <Card className="w-full shadow-lg">
+    <Card className="w-full max-w-md shadow-lg">
       <CardHeader className="text-center">
         <CardTitle className="text-2xl font-headline tracking-tight">
           Create Your StockFlow Account
@@ -92,6 +112,18 @@ export default function SignupForm() {
       <form action={formAction}>
         <CardContent className="space-y-4">
             {state?.status === 'error' && <StatusAlert status={state.status} message={state.message} />}
+            
+             <GoogleSignInButton />
+
+            <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-background px-2 text-muted-foreground">Or create an account with email</span>
+                </div>
+            </div>
+
             <div className="space-y-2">
                 <Label htmlFor="fullName">Full Name</Label>
                 <Input id="fullName" name="fullName" placeholder="John Doe" required />

@@ -90,7 +90,7 @@ function LoginFormContent() {
 
 
   return (
-    <Card className="w-full shadow-lg">
+    <Card className="w-full max-w-md shadow-lg">
       <CardHeader className="text-center">
         <CardTitle className="text-2xl font-headline tracking-tight">
           Admin Login
