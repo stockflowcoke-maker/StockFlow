@@ -3,7 +3,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { login } from "@/app/login/actions";
+import { login } from "@/app/(auth)/login/actions";
 import {
   Card,
   CardContent,
