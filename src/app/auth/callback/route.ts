@@ -29,16 +29,18 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // If the type is 'signup', it's an email confirmation. Redirect to the new success page.
-  if (type === 'signup') {
-    return NextResponse.redirect(`${requestUrl.origin}/confirmed`);
-  }
-
   // After code exchange or for a direct login, get the session
   const { data: { session }, error: sessionError } = await supabase.auth.getSession();
 
   if (sessionError || !session) {
       return NextResponse.redirect(`${requestUrl.origin}/login?error=Your session has expired. Please log in again.`);
+  }
+
+  // If the type is 'signup' and it's a new user, redirect to confirmed page.
+  // The check for `created_at` being very recent helps distinguish new signups.
+  const isNewUser = new Date().getTime() - new Date(session.user.created_at).getTime() < 60000; // 1 minute threshold
+  if (type === 'signup' || isNewUser) {
+    return NextResponse.redirect(`${requestUrl.origin}/confirmed`);
   }
 
   // If 'next' param exists (from password reset), redirect there.
