@@ -6,11 +6,9 @@ import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminClient } from "@/lib/supabase/admin";
-import { sendVerificationCode } from "@/lib/twilio";
-
 
 type State = {
-  status: "error" | "success" | "rejected" | "requires_2fa";
+  status: "error" | "success" | "rejected";
   message: string;
 } | null;
 
@@ -60,7 +58,7 @@ export async function login(
   // Use the admin client to get profile details, bypassing RLS if necessary for this step
   const { data: profile, error: profileError } = await adminClient
       .from("profiles")
-      .select("role, status, phone_number, is_phone_verified")
+      .select("role, status")
       .eq("id", data.user.id)
       .single();
 
@@ -84,16 +82,6 @@ export async function login(
   await adminClient.auth.admin.updateUserById(session.user.id, {
       app_metadata: { user_role: profile.role }
   });
-
-  const isPasswordLogin = session.user.app_metadata.provider === 'email';
-  if (isPasswordLogin && (profile.role === 'admin' || profile.role === 'super_admin') && profile.phone_number && !profile.is_phone_verified) {
-    try {
-      await sendVerificationCode(profile.phone_number);
-      redirect(`/verify-2fa`);
-    } catch (e) {
-      return { status: "error", message: "Failed to send 2FA code. Please contact support." };
-    }
-  }
 
   switch (profile.role) {
     case 'admin':
