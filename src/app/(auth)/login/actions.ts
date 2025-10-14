@@ -2,10 +2,10 @@
 "use server";
 
 import { z } from "zod";
-import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 type State = {
   status: "error" | "success" | "rejected";
@@ -21,7 +21,7 @@ export async function login(
   prevState: State,
   formData: FormData
 ): Promise<State> {
-  const supabase = createServerActionClient({ cookies });
+  const supabase = createClient();
 
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
@@ -37,12 +37,16 @@ export async function login(
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
+    options: {
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+    },
   });
 
   if (error || !data.user) {
     // Check if the user exists but the password was wrong
-    const { data: userExists } = await adminClient.from('users').select('id').eq('email', email).single();
-    if (userExists) {
+    const { data: userExistsData, error: userExistsError } = await adminClient.from('users').select('id').eq('email', email).maybeSingle();
+
+    if (userExistsData) {
         return { status: "error", message: "Invalid credentials. Please check your email and password." };
     }
     // If user does not exist, it might be a pending confirmation

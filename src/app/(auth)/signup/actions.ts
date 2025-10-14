@@ -46,7 +46,7 @@ export async function signupAction(
         status: 'pending',
         is_phone_verified: false,
       },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
     }
   });
 
