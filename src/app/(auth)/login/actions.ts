@@ -37,24 +37,47 @@ export async function login(
     password,
   });
 
-  if (error || !data.user) {
-    console.error("Login error:", error?.message);
+  if (error) {
+    console.error("Login error:", error.message);
+    // Check if the error is due to an unconfirmed email
+    if (error.message.includes("Email not confirmed")) {
+        return {
+            status: "error",
+            message: "Your email is not confirmed. Please check your inbox for the confirmation link.",
+        }
+    }
     return {
       status: "error",
-      message: error?.message || "An unknown authentication error occurred.",
+      message: error.message, // Return the specific error message from Supabase
+    };
+  }
+  
+  if (!data.user) {
+    return {
+      status: "error",
+      message: "An unknown authentication error occurred.",
     };
   }
 
-  // The cookie is automatically set by the Supabase server client.
-  // The callback page or a subsequent navigation will handle the final redirect.
-  // We just need to trigger a redirect to a protected route to let the middleware work.
-  // We can fetch the profile to decide where to go.
+
+  // Fetch the user's profile to check their role and status for redirection.
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, status")
     .eq("id", data.user.id)
     .single();
 
+  // Handle cases where the account is not active or approved
+  if (profile?.status === 'pending') {
+    await supabase.auth.signOut();
+    return { status: 'error', message: 'Your account is pending approval. You will be notified once it is reviewed.' };
+  }
+  if (profile?.status === 'rejected') {
+    await supabase.auth.signOut();
+    return { status: 'error', message: 'Your account has been suspended. Please contact support.' };
+  }
+
+  // Redirect based on the user's role
   switch (profile?.role) {
     case 'admin':
       redirect('/admin-dashboard');
@@ -65,8 +88,8 @@ export async function login(
     case 'stock_manager':
         redirect('/staff-dashboard');
     default:
-        // If role is unknown, redirect to a generic authenticated page
-        // or back to login with a message.
-        redirect('/login?message=Login successful, but role is undetermined.');
+        // If role is unknown or profile is missing, sign out and show an error.
+        await supabase.auth.signOut();
+        return { status: 'error', message: 'Login successful, but your user role is not configured correctly. Please contact support.'};
   }
 }
