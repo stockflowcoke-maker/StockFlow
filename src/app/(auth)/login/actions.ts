@@ -41,7 +41,7 @@ export async function login(
     console.error("Login error:", error?.message);
     return {
       status: "error",
-      message: "Invalid credentials. Please check your email and password.",
+      message: error?.message || "An unknown authentication error occurred.",
     };
   }
 
