@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { cookies } from "next/headers";
 import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
+import { adminClient } from "@/lib/supabase/admin";
 
 type State = {
   status: "error" | "success";
@@ -24,6 +25,7 @@ export async function signupAction(
   formData: FormData
 ): Promise<State> {
 
+  // 1. Validate form data
   const parsed = schema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
@@ -31,9 +33,25 @@ export async function signupAction(
     return { status: "error", message: errorMessage };
   }
   
-  const supabase = createServerActionClient({ cookies });
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
+  const supabase = createServerActionClient({ cookies });
 
+  // 2. Check if this is the first user
+  // We use the admin client here for a system-level check that bypasses RLS.
+  const { data: users, error: userCountError } = await adminClient.from("profiles").select("id", { count: 'exact', head: true });
+
+  if (userCountError) {
+    console.error("Error counting users:", userCountError);
+    return { status: 'error', message: 'A server error occurred. Please try again later.' };
+  }
+
+  const isFirstUser = (users?.length || 0) === 0;
+
+  // 3. Determine user role and status
+  const role = isFirstUser ? 'super_admin' : 'admin';
+  const status = isFirstUser ? 'active' : 'pending';
+
+  // 4. Perform the signup with the determined role and status in metadata
   const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
     email,
     password,
@@ -42,8 +60,8 @@ export async function signupAction(
         full_name: fullName,
         business_name: businessName,
         phone_number: phoneNumber,
-        role: 'admin',
-        status: 'pending'
+        role: role,
+        status: status,
       },
       emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
     }
@@ -51,6 +69,10 @@ export async function signupAction(
 
   if (signUpError) {
     console.error("Signup Error:", signUpError.message);
+    // Provide a more user-friendly message for common errors
+    if (signUpError.message.includes("User already registered")) {
+        return { status: 'error', message: 'A user with this email address already exists.' };
+    }
     return { status: 'error', message: `Failed to create account: ${signUpError.message}` };
   }
 
@@ -58,8 +80,13 @@ export async function signupAction(
     return { status: 'error', message: 'Account created, but could not retrieve user details. Please try logging in.' };
   }
   
+  // 5. Return a success message. The /auth/callback route will handle the final redirect.
+  const successMessage = isFirstUser 
+    ? 'Super admin account created! Please check your email to confirm your sign-up.'
+    : 'Account created! Your application is pending approval. You will receive an email once it has been reviewed.';
+  
   return {
     status: 'success',
-    message: 'Account created! Please check your email to confirm your sign-up.'
+    message: successMessage,
   }
 }
