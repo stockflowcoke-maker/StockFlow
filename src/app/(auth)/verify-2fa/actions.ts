@@ -2,8 +2,7 @@
 "use server";
 
 import { z } from "zod";
-import { cookies } from "next/headers";
-import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
+import { createClient } from "@/lib/supabase/server";
 import { checkVerificationCode } from "@/lib/twilio";
 import { redirect } from "next/navigation";
 import { adminClient } from "@/lib/supabase/admin";
@@ -25,7 +24,7 @@ export async function verifyTwoFactorAction(_: any, formData: FormData): Promise
   }
   
   const { code } = parsed.data;
-  const supabase = createServerActionClient({ cookies });
+  const supabase = createClient();
 
   const { data: { user } } = await supabase.auth.getUser();
 

@@ -39,7 +39,6 @@ export async function login(
 
   if (error) {
     console.error("Login error:", error.message);
-    // Check if the error is due to an unconfirmed email
     if (error.message.includes("Email not confirmed")) {
         return {
             status: "error",
@@ -48,7 +47,7 @@ export async function login(
     }
     return {
       status: "error",
-      message: error.message, // Return the specific error message from Supabase
+      message: error.message,
     };
   }
   
@@ -80,13 +79,13 @@ export async function login(
   // Redirect based on the user's role
   switch (profile?.role) {
     case 'admin':
-      redirect('/admin-dashboard');
+      return redirect('/admin-dashboard');
     case 'super_admin':
-      redirect('/super-admin-dashboard');
+      return redirect('/super-admin-dashboard');
     case 'staff':
     case 'cashier':
     case 'stock_manager':
-        redirect('/staff-dashboard');
+        return redirect('/staff-dashboard');
     default:
         // If role is unknown or profile is missing, sign out and show an error.
         await supabase.auth.signOut();

@@ -2,8 +2,7 @@
 "use server";
 
 import { z } from "zod";
-import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
-import { cookies } from "next/headers";
+import { createClient } from "@/lib/supabase/server";
 
 type State = {
   status: "error" | "success";
@@ -21,7 +20,7 @@ export async function forgotPasswordAction(_: any, formData: FormData): Promise<
   }
 
   const { email } = parsed.data;
-  const supabase = createServerActionClient({ cookies });
+  const supabase = createClient();
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/update-password`,

@@ -1,8 +1,7 @@
 
 "use server";
 import { z } from "zod";
-import { cookies } from "next/headers";
-import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
+import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/supabase/admin";
 
 type State = {
@@ -34,18 +33,18 @@ export async function signupAction(
   }
   
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
-  const supabase = createServerActionClient({ cookies });
+  const supabase = createClient();
 
   // 2. Check if this is the first user
   // We use the admin client here for a system-level check that bypasses RLS.
-  const { data: users, error: userCountError } = await adminClient.from("profiles").select("id", { count: 'exact', head: true });
+  const { count, error: userCountError } = await adminClient.from("profiles").select("id", { count: 'exact', head: true });
 
   if (userCountError) {
     console.error("Error counting users:", userCountError);
     return { status: 'error', message: 'A server error occurred. Please try again later.' };
   }
 
-  const isFirstUser = (users?.length || 0) === 0;
+  const isFirstUser = (count || 0) === 0;
 
   // 3. Determine user role and status
   const role = isFirstUser ? 'super_admin' : 'admin';
