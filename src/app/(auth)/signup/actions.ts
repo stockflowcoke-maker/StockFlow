@@ -43,8 +43,7 @@ export async function signupAction(
         business_name: businessName,
         phone_number: phoneNumber,
         role: 'admin',
-        status: 'pending',
-        is_phone_verified: false,
+        status: 'pending'
       },
       emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
     }
