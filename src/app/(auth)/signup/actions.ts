@@ -1,4 +1,3 @@
-
 "use server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -24,7 +23,6 @@ export async function signupAction(
   formData: FormData
 ): Promise<State> {
 
-  // 1. Validate form data
   const parsed = schema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
@@ -35,8 +33,6 @@ export async function signupAction(
   const { email, password, fullName, businessName, phoneNumber } = parsed.data;
   const supabase = createClient();
 
-  // 2. Check if this is the first user
-  // We use the admin client here for a system-level check that bypasses RLS.
   const { count, error: userCountError } = await adminClient.from("profiles").select("id", { count: 'exact', head: true });
 
   if (userCountError) {
@@ -46,11 +42,9 @@ export async function signupAction(
 
   const isFirstUser = (count || 0) === 0;
 
-  // 3. Determine user role and status
   const role = isFirstUser ? 'super_admin' : 'admin';
   const status = isFirstUser ? 'active' : 'pending';
 
-  // 4. Perform the signup with the determined role and status in metadata
   const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
     email,
     password,
@@ -61,6 +55,7 @@ export async function signupAction(
         phone_number: phoneNumber,
         role: role,
         status: status,
+        created_by_role: isFirstUser ? 'system' : 'user' // Example metadata
       },
       emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
     }
@@ -68,7 +63,6 @@ export async function signupAction(
 
   if (signUpError) {
     console.error("Signup Error:", signUpError.message);
-    // Provide a more user-friendly message for common errors
     if (signUpError.message.includes("User already registered")) {
         return { status: 'error', message: 'A user with this email address already exists.' };
     }
@@ -79,7 +73,6 @@ export async function signupAction(
     return { status: 'error', message: 'Account created, but could not retrieve user details. Please try logging in.' };
   }
   
-  // 5. Return a success message. The /auth/callback route will handle the final redirect.
   const successMessage = isFirstUser 
     ? 'Super admin account created! Please check your email to confirm your sign-up.'
     : 'Account created! Your application is pending approval. You will receive an email once it has been reviewed.';

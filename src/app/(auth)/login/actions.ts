@@ -1,4 +1,3 @@
-
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
@@ -31,7 +30,6 @@ export async function login(
 
   const { email, password } = parsed.data;
 
-  // 1. Authenticate with password
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -59,14 +57,15 @@ export async function login(
   }
 
 
-  // Fetch the user's profile to check their role and status for redirection.
+  // The redirect will be handled by the middleware and callback pages
+  // We just need to ensure the user is logged in.
+  // We can fetch the profile here to check for status if needed before redirect.
   const { data: profile } = await supabase
     .from("profiles")
     .select("role, status")
     .eq("id", data.user.id)
     .single();
 
-  // Handle cases where the account is not active or approved
   if (profile?.status === 'pending') {
     await supabase.auth.signOut();
     return { status: 'error', message: 'Your account is pending approval. You will be notified once it is reviewed.' };
@@ -76,19 +75,17 @@ export async function login(
     return { status: 'error', message: 'Your account has been suspended. Please contact support.' };
   }
 
-  // Redirect based on the user's role
   switch (profile?.role) {
     case 'admin':
-      return redirect('/admin-dashboard');
+      redirect('/admin-dashboard');
     case 'super_admin':
-      return redirect('/super-admin-dashboard');
+      redirect('/super-admin-dashboard');
     case 'staff':
     case 'cashier':
     case 'stock_manager':
-        return redirect('/staff-dashboard');
+        redirect('/staff-dashboard');
     default:
-        // If role is unknown or profile is missing, sign out and show an error.
-        await supabase.auth.signOut();
-        return { status: 'error', message: 'Login successful, but your user role is not configured correctly. Please contact support.'};
+      // Fallback redirect if role is not set or unknown
+      redirect('/');
   }
 }
